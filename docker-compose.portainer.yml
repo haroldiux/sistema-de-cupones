@@ -1,0 +1,25 @@
+services:
+  beautystudio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: beautystudio-app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      AUTH_SECRET: ${AUTH_SECRET:-beautystudio-claure-prod-secret-2026}
+    volumes:
+      - beautystudio_data:/app/data
+    networks:
+      - proxy
+
+volumes:
+  beautystudio_data:
+    driver: local
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-red-proxy}
