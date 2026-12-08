@@ -13,6 +13,9 @@ export interface GiftCardPack {
 export interface CardThemeMeta {
   id: CardTheme;
   label: string;
+  serviceContext: string;
+  shortTag: string;
+  group: 'signature' | 'service';
   swatchClass: string;
 }
 
@@ -61,22 +64,76 @@ export const BRAND_CONFIG = {
     {
       id: 'obsidian-gold',
       label: 'Obsidiana & Oro',
+      serviceContext: 'Todos los servicios',
+      shortTag: 'Clásica',
+      group: 'signature',
       swatchClass: 'from-stone-950 via-stone-800 to-amber-700',
     },
     {
       id: 'champagne-rose',
       label: 'Champagne & Rosa',
+      serviceContext: 'Todos los servicios',
+      shortTag: 'Clásica',
+      group: 'signature',
       swatchClass: 'from-rose-200 via-amber-100 to-rose-300',
     },
     {
       id: 'pearl-marble',
       label: 'Mármol Perla',
+      serviceContext: 'Todos los servicios',
+      shortTag: 'Clásica',
+      group: 'signature',
       swatchClass: 'from-stone-100 via-stone-200 to-amber-200',
     },
     {
       id: 'velvet-plum',
       label: 'Ciruela Velvet',
+      serviceContext: 'Todos los servicios',
+      shortTag: 'Clásica',
+      group: 'signature',
       swatchClass: 'from-rose-950 via-fuchsia-950 to-amber-600',
+    },
+    {
+      id: 'facial-lumiere',
+      label: 'Ritual Facial · Lumière',
+      serviceContext: 'Facial',
+      shortTag: 'Facial',
+      group: 'service',
+      swatchClass: 'from-[#faf6ef] via-[#ebd7b7] to-[#caa56c]',
+    },
+    {
+      id: 'spa-botanica',
+      label: 'Spa & Masajes · Esmeralda',
+      serviceContext: 'Spa & Masajes',
+      shortTag: 'Spa & Masajes',
+      group: 'service',
+      swatchClass: 'from-[#0d241e] via-[#1c473b] to-[#c9a86b]',
+    },
+    {
+      id: 'unas-atelier',
+      label: 'Uñas · Rouge Couture',
+      serviceContext: 'Uñas',
+      shortTag: 'Uñas',
+      group: 'service',
+      swatchClass: 'from-[#441520] via-[#7b293b] to-[#e9bfa9]',
+    },
+    {
+      id: 'cabello-soie',
+      label: 'Cabello · Seda & Ámbar',
+      serviceContext: 'Cabello',
+      shortTag: 'Cabello',
+      group: 'service',
+      swatchClass: 'from-[#24160d] via-[#5c3920] to-[#e5be7e]',
+    },
+    {
+      id: 'mirada-noir',
+      label: 'Cejas & Pestañas · Noir',
+      serviceContext: 'Cejas & Pestañas',
+      shortTag: 'Cejas & Pestañas',
+      group: 'service',
+      swatchClass: 'from-[#0d111d] via-[#212b45] to-[#d9c49d]',
     },
   ] satisfies CardThemeMeta[],
 } as const;
+
+export const CARD_THEME_IDS: CardTheme[] = BRAND_CONFIG.themes.map((t) => t.id);

@@ -10,6 +10,7 @@ import {
   NotFoundError,
   ValidationError,
 } from '@/domain/errors';
+import { CARD_THEME_IDS } from '@/config/brand';
 import type {
   CardTheme,
   GiftCardDetails,
@@ -22,13 +23,6 @@ import { withTransaction } from '@/infrastructure/db/database';
 import { giftCardRepository } from '@/infrastructure/repositories/gift-card-repository';
 import { giftInviteRepository } from '@/infrastructure/repositories/gift-invite-repository';
 import { userRepository } from '@/infrastructure/repositories/user-repository';
-
-const VALID_THEMES: CardTheme[] = [
-  'obsidian-gold',
-  'champagne-rose',
-  'pearl-marble',
-  'velvet-plum',
-];
 
 export const giftInviteService = {
   createInvite(input: {
@@ -56,7 +50,7 @@ export const giftInviteService = {
       throw new ValidationError('Ingrese un nombre para la tarjeta.');
     }
 
-    const theme: CardTheme = VALID_THEMES.includes(input.theme)
+    const theme: CardTheme = CARD_THEME_IDS.includes(input.theme)
       ? input.theme
       : 'obsidian-gold';
 

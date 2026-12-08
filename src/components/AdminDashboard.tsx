@@ -1191,26 +1191,69 @@ export function AdminDashboard({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
-                    Diseño visual
-                  </label>
-                  <div className="flex items-center gap-2 pt-1.5">
-                    {BRAND_CONFIG.themes.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setIssueTheme(t.id)}
-                        title={t.label}
-                        className={`h-7 w-7 rounded-full bg-gradient-to-br ${t.swatchClass} transition-transform ${
-                          issueTheme === t.id
-                            ? 'scale-110 ring-2 ring-[#e7ca92] ring-offset-2 ring-offset-[#141210]'
-                            : 'opacity-70 hover:opacity-100'
-                        }`}
-                      />
-                    ))}
-                    <span className="ml-1 text-xs text-[#a89e90]">
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Diseño visual ·{' '}
+                    <span className="text-[#e7ca92]">
                       {BRAND_CONFIG.themes.find((t) => t.id === issueTheme)?.label}
                     </span>
+                  </label>
+                  <div className="space-y-2 rounded-sm border border-white/10 bg-[#0b0a09]/60 p-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#a89e90]">
+                        Clásicas:
+                      </span>
+                      {BRAND_CONFIG.themes
+                        .filter((t) => t.group === 'signature')
+                        .map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setIssueTheme(t.id)}
+                            title={`${t.label} (${t.serviceContext})`}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-all ${
+                              issueTheme === t.id
+                                ? 'border-[#e7ca92] bg-[#d0ae72]/15 text-[#f5efe6]'
+                                : 'border-white/10 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/40 hover:text-[#f5efe6]'
+                            }`}
+                          >
+                            <span
+                              className={`h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br ${t.swatchClass}`}
+                            />
+                            <span>{t.label}</span>
+                          </button>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-white/5 pt-2">
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#d0ae72]">
+                        Por servicio:
+                      </span>
+                      {BRAND_CONFIG.themes
+                        .filter((t) => t.group === 'service')
+                        .map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setIssueTheme(t.id)}
+                            title={`${t.label} — ${t.serviceContext}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-all ${
+                              issueTheme === t.id
+                                ? 'border-[#e7ca92] bg-[#d0ae72]/15 text-[#f5efe6]'
+                                : 'border-white/10 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/40 hover:text-[#f5efe6]'
+                            }`}
+                          >
+                            <span
+                              className={`h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br ${t.swatchClass}`}
+                            />
+                            <span>{t.shortTag}</span>
+                          </button>
+                        ))}
+                    </div>
+                    <p className="text-[10px] text-[#a89e90]">
+                      Contexto sugerido:{' '}
+                      <span className="text-[#f5efe6]">
+                        {BRAND_CONFIG.themes.find((t) => t.id === issueTheme)?.serviceContext}
+                      </span>
+                    </p>
                   </div>
                 </div>
               </div>

@@ -6,7 +6,12 @@ export type CardTheme =
   | 'obsidian-gold'
   | 'champagne-rose'
   | 'pearl-marble'
-  | 'velvet-plum';
+  | 'velvet-plum'
+  | 'facial-lumiere'
+  | 'spa-botanica'
+  | 'unas-atelier'
+  | 'cabello-soie'
+  | 'mirada-noir';
 
 export type TransactionType = 'ISSUE' | 'REDEEM' | 'TOPUP';
 

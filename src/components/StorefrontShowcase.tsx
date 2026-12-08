@@ -30,6 +30,13 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
     BRAND_CONFIG.packs.find((p) => p.id === selectedPackId) ??
     BRAND_CONFIG.packs[1];
 
+  const activeTheme =
+    BRAND_CONFIG.themes.find((t) => t.id === selectedTheme) ??
+    BRAND_CONFIG.themes[0];
+
+  const signatureThemes = BRAND_CONFIG.themes.filter((t) => t.group === 'signature');
+  const serviceThemes = BRAND_CONFIG.themes.filter((t) => t.group === 'service');
+
   function handleSelectPack(packId: string, theme: CardTheme) {
     setSelectedPackId(packId);
     setSelectedTheme(theme);
@@ -136,30 +143,69 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
                   className="h-full w-full object-cover brightness-75 contrast-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09] via-[#0b0a09]/35 to-transparent" />
-                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between">
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
                   <div>
                     <span className="block text-[9px] font-semibold uppercase tracking-[0.28em] text-[#d0ae72]">
-                      Colección Digital
+                      Colección Digital · {activeTheme.serviceContext}
                     </span>
                     <span className="font-serif-display text-lg italic text-[#f5efe6]">
-                      Elige un acabado y gira al QR
+                      {activeTheme.label}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-sm border border-[#d0ae72]/30 bg-[#0b0a09]/85 px-2.5 py-1.5 backdrop-blur-xs">
-                    {BRAND_CONFIG.themes.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        title={t.label}
-                        onClick={() => setSelectedTheme(t.id)}
-                        className={`h-4 w-4 rounded-full bg-gradient-to-br ${t.swatchClass} transition-transform ${
-                          selectedTheme === t.id
-                            ? 'scale-115 ring-2 ring-[#e7ca92] ring-offset-1 ring-offset-[#0b0a09]'
-                            : 'opacity-70 hover:opacity-100'
-                        }`}
+                  <span className="shrink-0 rounded-sm border border-[#d0ae72]/30 bg-[#0b0a09]/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#e7ca92] backdrop-blur-xs">
+                    Gira al QR
+                  </span>
+                </div>
+              </div>
+
+              {/* Luxury Theme Selector: Clásicas + Ediciones por servicio */}
+              <div className="mb-5 space-y-2 rounded-lg border border-[#d0ae72]/15 bg-[#0b0a09]/70 p-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#a89e90]">
+                    Clásicas:
+                  </span>
+                  {signatureThemes.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      title={`${t.label} — ${t.serviceContext}`}
+                      onClick={() => setSelectedTheme(t.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium transition-all ${
+                        selectedTheme === t.id
+                          ? 'border-[#d0ae72] bg-[#d0ae72]/15 text-[#f5efe6] shadow-xs'
+                          : 'border-white/10 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/40 hover:text-[#f5efe6]'
+                      }`}
+                    >
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br ${t.swatchClass}`}
                       />
-                    ))}
-                  </div>
+                      <span>{t.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-white/5 pt-2">
+                  <span className="mr-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#d0ae72]">
+                    Por servicio:
+                  </span>
+                  {serviceThemes.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      title={`${t.label} — Ideal para ${t.serviceContext}`}
+                      onClick={() => setSelectedTheme(t.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium transition-all ${
+                        selectedTheme === t.id
+                          ? 'border-[#d0ae72] bg-[#d0ae72]/15 text-[#f5efe6] shadow-xs'
+                          : 'border-white/10 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/40 hover:text-[#f5efe6]'
+                      }`}
+                    >
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br ${t.swatchClass}`}
+                      />
+                      <span>{t.shortTag}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
