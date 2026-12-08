@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0b0a09;
+  --bg-surface: #141210;
+  --bg-elevated: #1b1815;
+  --ink-ivory: #f5efe6;
+  --ink-taupe: #a89e90;
+  --gold-champagne: #d0ae72;
+  --gold-highlight: #e7ca92;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--ink-ivory);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+/* Subtle dark atelier grid & architectural hairlines */
+.obsidian-atelier {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(208, 174, 114, 0.08), transparent 55%),
+    radial-gradient(rgba(208, 174, 114, 0.04) 1px, transparent 0);
+  background-size: 100% 100%, 24px 24px;
+}
+
+/* 3D Gift Card flip utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Subtle luxury metallic sheen */
+.card-sheen {
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0) 25%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  pointer-events: none;
+}

@@ -1,0 +1,489 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Clock,
+  Download,
+  Play,
+  QrCode,
+  Sparkles,
+} from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
+import { calculateDiscountPercent, formatCurrency } from '@/domain/card-utils';
+import type { CardTheme, SalonService, UserRole } from '@/domain/types';
+import { GiftCardVisual } from '@/components/GiftCardVisual';
+
+interface StorefrontShowcaseProps {
+  services: SalonService[];
+  user: { fullName: string; role: UserRole } | null;
+}
+
+export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) {
+  const [selectedPackId, setSelectedPackId] = useState(BRAND_CONFIG.packs[1].id);
+  const [selectedTheme, setSelectedTheme] = useState<CardTheme>('obsidian-gold');
+
+  const activePack =
+    BRAND_CONFIG.packs.find((p) => p.id === selectedPackId) ??
+    BRAND_CONFIG.packs[1];
+
+  function handleSelectPack(packId: string, theme: CardTheme) {
+    setSelectedPackId(packId);
+    setSelectedTheme(theme);
+  }
+
+  return (
+    <main className="obsidian-atelier pb-28">
+      {/* PATEK-INSPIRED DARK ARCHITECTURAL HERO */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          {/* Left Editorial Column */}
+          <div className="space-y-7 lg:col-span-6">
+            <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#d0ae72]">
+              <span className="h-px w-8 bg-[#d0ae72]/60" />
+              <span>Maison de Bienestar · Alta Estética</span>
+            </div>
+
+            <h1 className="font-serif-display text-5xl font-normal leading-[1.03] tracking-tight text-[#f5efe6] sm:text-6xl lg:text-[4.2rem]">
+              El arte de <em className="italic text-[#e7ca92]">regalar</em>{' '}
+              bienestar.
+            </h1>
+
+            <p className="max-w-lg text-sm leading-relaxed text-[#a89e90] sm:text-base">
+              Adquiere una Gift Card de{' '}
+              <strong className="font-medium text-[#f5efe6]">
+                {BRAND_CONFIG.fullName}
+              </strong>{' '}
+              con saldo preferencial — por ejemplo{' '}
+              <strong className="font-medium text-[#e7ca92]">
+                500 Bs en servicios por 480 Bs
+              </strong>
+              . Actívala con tu enlace único y paga en recepción mediante tu
+              código QR.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <Link
+                href={
+                  user
+                    ? user.role === 'ADMIN'
+                      ? '/admin'
+                      : '/mi-tarjeta'
+                    : '/login'
+                }
+                className="inline-flex items-center gap-2.5 rounded-sm border border-[#d0ae72] bg-[#d0ae72] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0b0a09] shadow-[0_0_28px_rgba(208,174,114,0.18)] transition-all hover:bg-[#e7ca92]"
+              >
+                <span>
+                  {user
+                    ? user.role === 'ADMIN'
+                      ? 'Ir al Panel Salón'
+                      : 'Abrir Mi Tarjeta'
+                    : 'Acceder a Mi Tarjeta'}
+                </span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+
+              <a
+                href="#tutorial"
+                className="inline-flex items-center gap-2 rounded-sm border border-[#d0ae72]/35 bg-[#141210] px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#e7ca92] transition-colors hover:border-[#d0ae72]"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Ver tutorial
+              </a>
+            </div>
+
+            {/* Precision Key Figures */}
+            <div className="grid grid-cols-3 gap-5 border-t border-[#d0ae72]/20 pt-6">
+              <div>
+                <span className="font-serif-display block text-2xl font-normal text-[#e7ca92]">
+                  500 Bs
+                </span>
+                <span className="mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-[#a89e90]">
+                  Por 480 Bs cobrados
+                </span>
+              </div>
+              <div>
+                <span className="font-serif-display block text-2xl font-normal text-[#e7ca92]">
+                  QR Vivo
+                </span>
+                <span className="mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-[#a89e90]">
+                  Pago en recepción
+                </span>
+              </div>
+              <div>
+                <span className="font-serif-display block text-2xl font-normal text-[#e7ca92]">
+                  Club VIP
+                </span>
+                <span className="mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-[#a89e90]">
+                  Puntos por visita
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Framed Obsidian Showcase + Floating 3D Card */}
+          <div className="lg:col-span-6">
+            <div className="relative rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-4 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.85)] sm:p-6">
+              {/* Architectural Spa Frame */}
+              <div className="relative mb-6 h-52 w-full overflow-hidden rounded-lg border border-[#d0ae72]/20 sm:h-56">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/hero-spa.png"
+                  alt="Interior de Ceci Beauty Studio"
+                  className="h-full w-full object-cover brightness-75 contrast-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09] via-[#0b0a09]/35 to-transparent" />
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between">
+                  <div>
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.28em] text-[#d0ae72]">
+                      Colección Digital
+                    </span>
+                    <span className="font-serif-display text-lg italic text-[#f5efe6]">
+                      Elige un acabado y gira al QR
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-sm border border-[#d0ae72]/30 bg-[#0b0a09]/85 px-2.5 py-1.5 backdrop-blur-xs">
+                    {BRAND_CONFIG.themes.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        title={t.label}
+                        onClick={() => setSelectedTheme(t.id)}
+                        className={`h-4 w-4 rounded-full bg-gradient-to-br ${t.swatchClass} transition-transform ${
+                          selectedTheme === t.id
+                            ? 'scale-115 ring-2 ring-[#e7ca92] ring-offset-1 ring-offset-[#0b0a09]'
+                            : 'opacity-70 hover:opacity-100'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive 3D Card */}
+              <div className="flex justify-center">
+                <GiftCardVisual
+                  cardNumber="5892 4810 9234 5018"
+                  qrToken="CECI-RADI-500A"
+                  tierName={activePack.tierName}
+                  theme={selectedTheme}
+                  holderName="SOFÍA MENDOZA"
+                  balance={activePack.faceValue}
+                  faceValue={activePack.faceValue}
+                  status="ACTIVE"
+                  giftMessage="Tu momento de bienestar en Ceci Beauty Studio."
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HAIRLINE LUXURY STRIP */}
+      <div className="border-y border-[#d0ae72]/20 bg-[#141210]/85 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-[10px] font-medium uppercase tracking-[0.3em] text-[#a89e90] sm:px-6">
+          <span>Saldo Preferencial</span>
+          <span className="hidden text-[#d0ae72] sm:inline">◆</span>
+          <span>Pago Instantáneo con QR</span>
+          <span className="hidden text-[#d0ae72] sm:inline">◆</span>
+          <span>Enlaces Únicos de Regalo</span>
+          <span className="hidden text-[#d0ae72] sm:inline">◆</span>
+          <span>Club de Recompensas</span>
+        </div>
+      </div>
+
+      {/* 01 / COLECCIÓN DE TARJETAS */}
+      <section id="paquetes" className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+        <div className="mb-12 text-center">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#d0ae72]">
+            Colección 01
+          </span>
+          <h2 className="font-serif-display mt-2 text-4xl font-normal text-[#f5efe6] sm:text-5xl">
+            Tarjetas con <em className="italic text-[#e7ca92]">saldo</em>{' '}
+            preferencial
+          </h2>
+          <div className="mx-auto mt-4 h-px w-16 bg-[#d0ae72]/60" />
+        </div>
+
+        <div className="grid items-start gap-10 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-5">
+            <div className="overflow-hidden rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/gift-ritual.png"
+                alt="Presentación de regalo Ceci Beauty Studio"
+                className="aspect-[4/3] w-full rounded-lg object-cover brightness-90"
+              />
+            </div>
+            <p className="text-sm leading-relaxed text-[#a89e90]">
+              Adquiere tu tarjeta en recepción o solicita un{' '}
+              <strong className="font-medium text-[#f5efe6]">
+                enlace de regalo de un solo uso
+              </strong>{' '}
+              para enviarlo por WhatsApp. Quien la recibe crea su usuario y
+              contraseña para activarla al instante.
+            </p>
+          </div>
+
+          <div className="space-y-4 lg:col-span-7">
+            {BRAND_CONFIG.packs.map((pack, index) => {
+              const discount = calculateDiscountPercent(
+                pack.faceValue,
+                pack.salePrice,
+              );
+              const isSelected = pack.id === selectedPackId;
+
+              return (
+                <div
+                  key={pack.id}
+                  onClick={() => handleSelectPack(pack.id, pack.theme)}
+                  className={`cursor-pointer rounded-xl border p-6 transition-all sm:p-7 ${
+                    isSelected
+                      ? 'border-[#d0ae72] bg-[#1b1815] shadow-[0_12px_36px_-12px_rgba(208,174,114,0.22)]'
+                      : 'border-[#d0ae72]/20 bg-[#141210] hover:border-[#d0ae72]/50'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <span className="font-serif-display text-sm italic text-[#d0ae72]">
+                        0{index + 1}
+                      </span>
+                      <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-3 py-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-[#e7ca92]">
+                        {pack.badge}
+                      </span>
+                    </div>
+                    {discount > 0 && (
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-400">
+                        {discount}% de beneficio
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                      <h3 className="font-serif-display text-3xl font-normal text-[#f5efe6]">
+                        {pack.tierName}
+                      </h3>
+                      <p className="mt-1 max-w-md text-xs leading-relaxed text-[#a89e90] sm:text-sm">
+                        {pack.description}
+                      </p>
+                      <div className="mt-3 flex items-center gap-1.5 text-xs text-[#a89e90]">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#d0ae72]" />
+                        <span>
+                          Acredita{' '}
+                          {Math.floor(pack.salePrice * BRAND_CONFIG.pointsPerBs)}{' '}
+                          puntos del Club Ceci
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 border-t border-white/10 pt-3 sm:border-t-0 sm:pt-0 sm:text-right">
+                      <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-[#a89e90]">
+                        Saldo disponible
+                      </span>
+                      <span className="font-serif-display block text-3xl font-medium text-[#f5efe6]">
+                        {formatCurrency(pack.faceValue)}
+                      </span>
+                      <span className="mt-0.5 block text-xs font-medium text-[#e7ca92]">
+                        Precio especial: {formatCurrency(pack.salePrice)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 02 / GUÍA Y VIDEO TUTORIAL PARA CLIENTAS */}
+      <section
+        id="tutorial"
+        className="mx-auto mt-24 max-w-6xl px-4 sm:px-6"
+      >
+        <div className="rounded-xl border border-[#d0ae72]/30 bg-[#141210] p-6 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)] sm:p-10 lg:p-12">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-5">
+              <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#d0ae72]">
+                <span className="h-px w-8 bg-[#d0ae72]/60" />
+                <span>Guía de Uso</span>
+              </div>
+
+              <h2 className="font-serif-display text-3xl font-normal leading-tight text-[#f5efe6] sm:text-4xl">
+                Cómo activar y usar tu{' '}
+                <em className="italic text-[#e7ca92]">Gift Card.</em>
+              </h2>
+              <p className="text-xs leading-relaxed text-[#a89e90] sm:text-sm">
+                Video guiado con audio en español explicando desde la activación
+                de tu enlace hasta el pago con código QR en recepción.
+              </p>
+
+              <ol className="space-y-3.5 border-t border-[#d0ae72]/20 pt-5 text-xs sm:text-sm">
+                <li className="flex gap-3">
+                  <span className="font-serif-display text-lg italic text-[#d0ae72]">
+                    01.
+                  </span>
+                  <div>
+                    <strong className="block font-medium text-[#f5efe6]">
+                      Activa tu enlace de regalo
+                    </strong>
+                    <span className="text-[#a89e90]">
+                      Abre el link único y crea tu usuario y contraseña.
+                    </span>
+                  </div>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-serif-display text-lg italic text-[#d0ae72]">
+                    02.
+                  </span>
+                  <div>
+                    <strong className="block font-medium text-[#f5efe6]">
+                      Inicia sesión cuando quieras
+                    </strong>
+                    <span className="text-[#a89e90]">
+                      Accede desde tu celular con tu usuario y clave.
+                    </span>
+                  </div>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-serif-display text-lg italic text-[#d0ae72]">
+                    03.
+                  </span>
+                  <div>
+                    <strong className="block font-medium text-[#f5efe6]">
+                      Consulta tu saldo en tiempo real
+                    </strong>
+                    <span className="text-[#a89e90]">
+                      Revisa tus Bolivianos disponibles, movimientos y puntos.
+                    </span>
+                  </div>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-serif-display text-lg italic text-[#d0ae72]">
+                    04.
+                  </span>
+                  <div>
+                    <strong className="block font-medium text-[#f5efe6]">
+                      Muestra tu QR al pagar
+                    </strong>
+                    <span className="text-[#a89e90]">
+                      Gira tu tarjeta en recepción y descontamos el servicio.
+                    </span>
+                  </div>
+                </li>
+              </ol>
+
+              <div className="pt-2">
+                <a
+                  href="/tutorial-gift-card.mp4"
+                  download="Tutorial-Gift-Card-Ceci-Beauty-Studio.mp4"
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#d0ae72]/50 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e7ca92] transition-colors hover:bg-[#d0ae72] hover:text-[#0b0a09]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Descargar video con audio
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="overflow-hidden rounded-lg border border-[#d0ae72]/30 bg-black shadow-2xl">
+                <video
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster="/images/gift-ritual.png"
+                  className="aspect-video w-full object-cover"
+                >
+                  <source src="/tutorial-gift-card.mp4" type="video/mp4" />
+                  Tu navegador no admite reproducción de video MP4.
+                </video>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-[11px] text-[#a89e90]">
+                <span className="inline-flex items-center gap-1.5">
+                  <QrCode className="h-3.5 w-3.5 text-[#d0ae72]" />
+                  Tutorial narrado paso a paso para clientas
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Award className="h-3.5 w-3.5 text-[#d0ae72]" />
+                  Ceci Beauty Studio
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 03 / CARTA DE RITUALES */}
+      <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+        <div className="mb-12 text-center">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#d0ae72]">
+            Colección 03
+          </span>
+          <h2 className="font-serif-display mt-2 text-4xl font-normal text-[#f5efe6] sm:text-5xl">
+            Carta de <em className="italic text-[#e7ca92]">rituales</em>
+          </h2>
+          <div className="mx-auto mt-4 h-px w-16 bg-[#d0ae72]/60" />
+        </div>
+
+        <div className="grid items-start gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-4">
+            <div className="overflow-hidden rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/ritual-facial.png"
+                alt="Ritual facial de lujo en Ceci Beauty Studio"
+                className="aspect-[4/3] w-full rounded-lg object-cover brightness-90"
+              />
+            </div>
+            <p className="text-sm leading-relaxed text-[#a89e90]">
+              Utiliza tu saldo en cualquiera de nuestros rituales y acumula puntos
+              automáticamente para desbloquear beneficios del Club Ceci.
+            </p>
+            <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#d0ae72]">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>1 punto cada 10 Bs</span>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[#d0ae72]/20 border-y border-[#d0ae72]/20 lg:col-span-8">
+            {services.map((svc) => (
+              <div
+                key={svc.id}
+                className="flex flex-col justify-between gap-3 py-5 transition-colors hover:bg-[#141210]/80 sm:flex-row sm:items-center sm:px-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d0ae72]">
+                      {svc.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#a89e90]">
+                      <Clock className="h-3 w-3" />
+                      {svc.durationMinutes} min
+                    </span>
+                  </div>
+                  <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6]">
+                    {svc.name}
+                  </h3>
+                  {svc.description && (
+                    <p className="max-w-xl text-xs leading-relaxed text-[#a89e90]">
+                      {svc.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="shrink-0 sm:text-right">
+                  <span className="font-serif-display text-2xl font-medium text-[#e7ca92]">
+                    {formatCurrency(svc.price)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
