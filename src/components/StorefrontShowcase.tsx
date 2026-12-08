@@ -30,12 +30,60 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
   const [selectedTheme, setSelectedTheme] = useState<CardTheme>('obsidian-gold');
   const [packTab, setPackTab] = useState<'general' | 'service'>('general');
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('ALL');
+  const [serviceSubcategoryFilter, setServiceSubcategoryFilter] =
+    useState<string>('ALL');
+
+  const SUBCATEGORY_ORDER = [
+    'Tratamientos Faciales',
+    'Tratamientos Corporales',
+    'Electrocauterización',
+    'Tratamientos Capilares',
+    'Manicura',
+    'Pedicura',
+    'Coloración',
+  ];
+
+  const sortSubcategories = (list: string[]) =>
+    [...list].sort((a, b) => {
+      const ia = SUBCATEGORY_ORDER.indexOf(a);
+      const ib = SUBCATEGORY_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b, 'es');
+    });
 
   const serviceCategories = Array.from(new Set(services.map((s) => s.category)));
-  const filteredServices =
+  const categoryFilteredServices =
     serviceCategoryFilter === 'ALL'
       ? services
       : services.filter((s) => s.category === serviceCategoryFilter);
+
+  const availableSubcategories = sortSubcategories(
+    Array.from(
+      new Set(
+        categoryFilteredServices.map((s) => s.subcategory || 'General'),
+      ),
+    ),
+  );
+
+  const filteredServices =
+    serviceSubcategoryFilter === 'ALL'
+      ? categoryFilteredServices
+      : categoryFilteredServices.filter(
+          (s) => (s.subcategory || 'General') === serviceSubcategoryFilter,
+        );
+
+  const groupedServices = sortSubcategories(
+    Array.from(
+      new Set(filteredServices.map((s) => s.subcategory || 'General')),
+    ),
+  ).map((subcat) => ({
+    subcategory: subcat,
+    items: filteredServices.filter(
+      (s) => (s.subcategory || 'General') === subcat,
+    ),
+  }));
 
   const activePack =
     ALL_GIFT_CARD_PACKS.find((p) => p.id === selectedPackId) ??
@@ -525,41 +573,48 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
           <div className="mx-auto mt-4 h-px w-16 bg-[#d0ae72]/60" />
         </div>
 
-        <div className="grid items-start gap-10 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-4">
-            <div className="overflow-hidden rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-2">
+        <div className="space-y-8">
+          {/* Compact Top Editorial & Contact Strip */}
+          <div className="grid items-center gap-6 rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-4 sm:p-6 lg:grid-cols-12">
+            <div className="overflow-hidden rounded-lg border border-[#d0ae72]/20 lg:col-span-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/ritual-facial.png"
                 alt="Ritual facial de lujo en Ceci Beauty Studio"
-                className="aspect-[4/3] w-full rounded-lg object-cover brightness-90"
+                className="aspect-[16/10] w-full object-cover brightness-90"
               />
             </div>
-            <p className="text-sm leading-relaxed text-[#a89e90]">
-              Utiliza tu saldo en cualquiera de nuestros rituales y acumula puntos
-              automáticamente para desbloquear beneficios del Club Ceci.
-            </p>
-            <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#d0ae72]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>1 punto cada 10 Bs</span>
+            <div className="space-y-2.5 lg:col-span-5">
+              <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d0ae72]">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Club Ceci · 1 punto cada 10 Bs</span>
+              </div>
+              <p className="text-sm leading-relaxed text-[#a89e90]">
+                Utiliza tu saldo en cualquiera de nuestros rituales y acumula puntos
+                automáticamente para desbloquear beneficios exclusivos.
+              </p>
             </div>
-            <div className="rounded-lg border border-[#d0ae72]/20 bg-[#141210] p-4 text-xs text-[#a89e90]">
+            <div className="rounded-lg border border-[#d0ae72]/20 bg-[#0b0a09]/70 p-4 text-xs text-[#a89e90] lg:col-span-4">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
-                Reservas & Atención
+                Reservas &amp; Atención
               </span>
-              <p className="mt-1 text-[#f5efe6]">
+              <p className="mt-1.5 font-medium text-[#f5efe6]">
                 WhatsApp: {BRAND_CONFIG.whatsapp}
               </p>
-              <p className="mt-0.5">{BRAND_CONFIG.address}</p>
+              <p className="mt-0.5 leading-relaxed">{BRAND_CONFIG.address}</p>
             </div>
           </div>
 
-          <div className="lg:col-span-8">
-            <div className="mb-4 flex flex-wrap gap-2">
+          {/* Category & Subcategory Filter Pills */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
-                onClick={() => setServiceCategoryFilter('ALL')}
-                className={`rounded-sm border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+                onClick={() => {
+                  setServiceCategoryFilter('ALL');
+                  setServiceSubcategoryFilter('ALL');
+                }}
+                className={`rounded-sm border px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${
                   serviceCategoryFilter === 'ALL'
                     ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
                     : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60 hover:text-[#f5efe6]'
@@ -571,8 +626,11 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setServiceCategoryFilter(cat)}
-                  className={`rounded-sm border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+                  onClick={() => {
+                    setServiceCategoryFilter(cat);
+                    setServiceSubcategoryFilter('ALL');
+                  }}
+                  className={`rounded-sm border px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${
                     serviceCategoryFilter === cat
                       ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
                       : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60 hover:text-[#f5efe6]'
@@ -583,40 +641,103 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
               ))}
             </div>
 
-            <div className="divide-y divide-[#d0ae72]/20 border-y border-[#d0ae72]/20">
-            {filteredServices.map((svc) => (
-              <div
-                key={svc.id}
-                className="flex flex-col justify-between gap-3 py-5 transition-colors hover:bg-[#141210]/80 sm:flex-row sm:items-center sm:px-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d0ae72]">
-                      {svc.category}
+            {availableSubcategories.length > 1 && (
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setServiceSubcategoryFilter('ALL')}
+                  className={`rounded-full border px-3 py-1 text-[10px] font-medium transition-colors ${
+                    serviceSubcategoryFilter === 'ALL'
+                      ? 'border-[#d0ae72] bg-[#d0ae72]/15 text-[#f5efe6]'
+                      : 'border-white/10 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/40 hover:text-[#f5efe6]'
+                  }`}
+                >
+                  Todas las subcategorías
+                </button>
+                {availableSubcategories.map((subcat) => (
+                  <button
+                    key={subcat}
+                    type="button"
+                    onClick={() => setServiceSubcategoryFilter(subcat)}
+                    className={`rounded-full border px-3 py-1 text-[10px] font-medium transition-colors ${
+                      serviceSubcategoryFilter === subcat
+                        ? 'border-[#d0ae72] bg-[#d0ae72]/15 text-[#f5efe6]'
+                        : 'border-white/10 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/40 hover:text-[#f5efe6]'
+                    }`}
+                  >
+                    {subcat} (
+                    {
+                      categoryFilteredServices.filter(
+                        (s) => (s.subcategory || 'General') === subcat,
+                      ).length
+                    }
+                    )
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Subcategory-Grouped 3-Column Grid */}
+          <div className="space-y-10">
+            {groupedServices.map((group, groupIdx) => (
+              <div key={group.subcategory} className="space-y-4">
+                <div className="flex items-center justify-between gap-4 border-b border-[#d0ae72]/20 pb-3">
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-serif-display text-sm italic text-[#d0ae72]">
+                      0{groupIdx + 1}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#a89e90]">
-                      <Clock className="h-3 w-3" />
-                      {svc.durationMinutes} min
-                    </span>
+                    <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6] sm:text-3xl">
+                      {group.subcategory}
+                    </h3>
                   </div>
-                  <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6]">
-                    {svc.name}
-                  </h3>
-                  {svc.description && (
-                    <p className="max-w-xl text-xs leading-relaxed text-[#a89e90]">
-                      {svc.description}
-                    </p>
-                  )}
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a89e90]">
+                    {group.items.length}{' '}
+                    {group.items.length === 1 ? 'servicio' : 'servicios'}
+                  </span>
                 </div>
 
-                <div className="shrink-0 sm:text-right">
-                  <span className="font-serif-display text-2xl font-medium text-[#e7ca92]">
-                    {formatCurrency(svc.price)}
-                  </span>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.items.map((svc) => (
+                    <div
+                      key={svc.id}
+                      className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-5 transition-all hover:border-[#d0ae72]/55 hover:bg-[#1b1815]"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
+                            {svc.category}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-sm border border-white/10 bg-[#0b0a09]/70 px-2 py-0.5 text-[10px] text-[#a89e90]">
+                            <Clock className="h-3 w-3 text-[#d0ae72]" />
+                            {svc.durationMinutes} min
+                          </span>
+                        </div>
+
+                        <h4 className="font-serif-display text-2xl font-normal leading-snug text-[#f5efe6]">
+                          {svc.name}
+                        </h4>
+
+                        {svc.description && (
+                          <p className="text-xs leading-relaxed text-[#a89e90]">
+                            {svc.description}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between border-t border-[#d0ae72]/15 pt-3.5">
+                        <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#a89e90]">
+                          +{Math.floor(svc.price * BRAND_CONFIG.pointsPerBs)} pts
+                        </span>
+                        <span className="font-serif-display text-2xl font-medium text-[#e7ca92]">
+                          {formatCurrency(svc.price)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}
-            </div>
           </div>
         </div>
       </section>

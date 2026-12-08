@@ -7,6 +7,7 @@ interface ServiceRow {
   id: string;
   name: string;
   category: string;
+  subcategory: string | null;
   duration_minutes: number;
   price: number;
   description: string | null;
@@ -18,6 +19,7 @@ function mapService(row: ServiceRow): SalonService {
     id: row.id,
     name: row.name,
     category: row.category,
+    subcategory: row.subcategory ?? null,
     durationMinutes: Number(row.duration_minutes),
     price: Number(row.price),
     description: row.description,
@@ -30,7 +32,7 @@ export const serviceRepository = {
     const db = getDb();
     const rows = db
       .prepare(
-        'SELECT * FROM services WHERE active = 1 ORDER BY category ASC, name ASC',
+        "SELECT * FROM services WHERE active = 1 ORDER BY category ASC, COALESCE(subcategory, '') ASC, price ASC, name ASC",
       )
       .all() as unknown as ServiceRow[];
     return rows.map(mapService);
@@ -57,19 +59,22 @@ export const serviceRepository = {
   create(input: {
     name: string;
     category: string;
+    subcategory?: string | null;
     durationMinutes: number;
     price: number;
     description: string | null;
   }): SalonService {
     const db = getDb();
     const id = randomUUID();
+    const subcategory = input.subcategory?.trim() || null;
     db.prepare(`
-      INSERT INTO services (id, name, category, duration_minutes, price, description, active)
-      VALUES (?, ?, ?, ?, ?, ?, 1)
+      INSERT INTO services (id, name, category, subcategory, duration_minutes, price, description, active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
     `).run(
       id,
       input.name.trim(),
       input.category.trim(),
+      subcategory,
       Math.max(5, Math.round(input.durationMinutes)),
       input.price,
       input.description ? input.description.trim() : null,
@@ -79,6 +84,7 @@ export const serviceRepository = {
       id,
       name: input.name.trim(),
       category: input.category.trim(),
+      subcategory,
       durationMinutes: Math.max(5, Math.round(input.durationMinutes)),
       price: input.price,
       description: input.description ? input.description.trim() : null,

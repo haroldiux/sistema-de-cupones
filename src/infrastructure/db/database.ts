@@ -12,106 +12,119 @@ const BLOOM_SKIN_FISIO_SERVICES = [
   {
     name: 'Limpieza facial profunda',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Faciales',
     durationMinutes: 60,
     price: 100,
     description:
-      'Facial · Renueva, purifica y revitaliza la piel eliminando impurezas, células muertas y exceso de sebo.',
+      'Renueva, purifica y revitaliza la piel eliminando impurezas, células muertas y exceso de sebo.',
   },
   {
     name: 'Plasma rico en plaquetas',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Faciales',
     durationMinutes: 90,
     price: 200,
     description:
-      'Facial · Bioestimulación autóloga con plasma rico en plaquetas para reparación y regeneración tisular.',
+      'Bioestimulación autóloga con plasma rico en plaquetas para reparación y regeneración tisular.',
   },
   {
     name: 'PDRN',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Faciales',
     durationMinutes: 90,
     price: 350,
     description:
-      'Facial · Bioestimulación cutánea con polidesoxirribonucleótidos; mejora hidratación, elasticidad y textura.',
+      'Bioestimulación cutánea con polidesoxirribonucleótidos; mejora hidratación, elasticidad y textura.',
   },
   {
     name: 'Drenaje linfático manual',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Corporales',
     durationMinutes: 30,
     price: 80,
     description:
-      'Corporal · Técnica terapéutica suave y rítmica que reduce retención de líquidos, pesadez y edemas.',
+      'Técnica terapéutica suave y rítmica que reduce retención de líquidos, pesadez y edemas.',
   },
   {
     name: 'Maderoterapia corporal',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Corporales',
     durationMinutes: 30,
     price: 80,
     description:
-      'Corporal · Masaje con instrumentos de madera para estimular la circulación, modelar silueta y mejorar la piel.',
+      'Masaje con instrumentos de madera para estimular la circulación, modelar la silueta y mejorar la piel.',
   },
   {
     name: 'Paquete Reductivo Essential',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Corporales',
     durationMinutes: 60,
     price: 550,
     description:
-      'Corporal · Paquete inicial: 5 sesiones de masaje reductor, 5 de maderoterapia y crema térmica.',
+      'Paquete inicial: 5 sesiones de masaje reductor, 5 de maderoterapia y crema térmica.',
   },
   {
     name: 'Paquete Ultrasonic Body',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Corporales',
     durationMinutes: 60,
     price: 750,
     description:
-      'Corporal · Paquete combinado: 5 sesiones de ultrasonido, 5 de masaje reductor y 5 de drenaje linfático.',
+      'Paquete combinado: 5 sesiones de ultrasonido, 5 de masaje reductor y 5 de drenaje linfático.',
   },
   {
     name: 'Paquete Bloom Body Intensive',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Corporales',
     durationMinutes: 60,
     price: 1050,
     description:
-      'Corporal · Paquete intensivo: 4 sesiones de mesoterapia, 4 de ultrasonido, 4 de masaje reductor y 4 de drenaje linfático.',
+      'Paquete intensivo: 4 sesiones de mesoterapia, 4 de ultrasonido, 4 de masaje reductor y 4 de drenaje linfático.',
   },
   {
     name: 'Electrocauterización · Paquete Mini',
     category: 'Fisioterapia Estética',
+    subcategory: 'Electrocauterización',
     durationMinutes: 60,
     price: 50,
     description:
-      'Electrocauterización · 3 a 5 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
+      '3 a 5 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
   },
   {
     name: 'Electrocauterización · Paquete Medium',
     category: 'Fisioterapia Estética',
+    subcategory: 'Electrocauterización',
     durationMinutes: 90,
     price: 100,
     description:
-      'Electrocauterización · 6 a 10 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
+      '6 a 10 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
   },
   {
     name: 'Electrocauterización · Paquete Plus',
     category: 'Fisioterapia Estética',
+    subcategory: 'Electrocauterización',
     durationMinutes: 90,
     price: 200,
     description:
-      'Electrocauterización · Lesiones múltiples (10 a 25). Incluye evaluación individual y cuidados posteriores.',
+      'Lesiones múltiples (10 a 25). Incluye evaluación individual y cuidados posteriores.',
   },
   {
     name: 'PRP capilar',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Capilares',
     durationMinutes: 60,
     price: 200,
     description:
-      'Capilar · Protocolo regenerativo para fortalecer el folículo piloso y mejorar la calidad del cabello.',
+      'Protocolo regenerativo para fortalecer el folículo piloso y mejorar la calidad del cabello.',
   },
   {
     name: 'Exosoma capilar',
     category: 'Fisioterapia Estética',
+    subcategory: 'Tratamientos Capilares',
     durationMinutes: 90,
     price: 350,
     description:
-      'Capilar · Tratamiento avanzado que regenera el cuero cabelludo, fortalece folículos y estimula el crecimiento.',
+      'Tratamiento avanzado que regenera el cuero cabelludo, fortalece folículos y estimula el crecimiento.',
   },
 ];
 
@@ -119,6 +132,7 @@ const PLACEHOLDER_STUDIO_SERVICES = [
   {
     name: 'Manicura Spa & Gelish',
     category: 'Uñas',
+    subcategory: 'Manicura',
     durationMinutes: 50,
     price: 85,
     description: 'Limado, cutícula, exfoliación con sales y esmaltado semipermanente.',
@@ -126,6 +140,7 @@ const PLACEHOLDER_STUDIO_SERVICES = [
   {
     name: 'Pedicura Deluxe Aromaterapia',
     category: 'Uñas',
+    subcategory: 'Pedicura',
     durationMinutes: 60,
     price: 110,
     description: 'Baño tibio con esencias botánicas, hidratación y esmaltado.',
@@ -133,6 +148,7 @@ const PLACEHOLDER_STUDIO_SERVICES = [
   {
     name: 'Hidratación Capilar Keratina Silk',
     category: 'Peluquería',
+    subcategory: 'Tratamientos Capilares',
     durationMinutes: 70,
     price: 180,
     description: 'Nutrición intensiva de fibra capilar con sellado térmico y brillo.',
@@ -140,6 +156,7 @@ const PLACEHOLDER_STUDIO_SERVICES = [
   {
     name: 'Balayage & Matizado Ceci',
     category: 'Peluquería',
+    subcategory: 'Coloración',
     durationMinutes: 150,
     price: 380,
     description: 'Iluminación personalizada con protección plex y brushing final.',
@@ -169,18 +186,46 @@ function syncBloomSkinCatalog(db: DatabaseSync): void {
     );
 
     const insertService = db.prepare(`
-      INSERT INTO services (id, name, category, duration_minutes, price, description, active)
-      VALUES (?, ?, ?, ?, ?, ?, 1)
+      INSERT INTO services (id, name, category, subcategory, duration_minutes, price, description, active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
     `);
     for (const svc of BLOOM_SKIN_FISIO_SERVICES) {
       insertService.run(
         randomUUID(),
         svc.name,
         svc.category,
+        svc.subcategory,
         svc.durationMinutes,
         svc.price,
         svc.description,
       );
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
+function syncServiceSubcategories(db: DatabaseSync): void {
+  const missingRow = db
+    .prepare('SELECT COUNT(*) AS count FROM services WHERE subcategory IS NULL')
+    .get() as { count: number };
+  if (missingRow.count === 0) return;
+
+  const updateStmt = db.prepare(`
+    UPDATE services
+    SET subcategory = ?, description = ?
+    WHERE name = ? AND subcategory IS NULL
+  `);
+
+  db.exec('BEGIN');
+  try {
+    for (const svc of [
+      ...BLOOM_SKIN_FISIO_SERVICES,
+      ...PLACEHOLDER_STUDIO_SERVICES,
+    ]) {
+      updateStmt.run(svc.subcategory, svc.description, svc.name);
     }
     db.exec('COMMIT');
   } catch (err) {
@@ -254,6 +299,7 @@ function initializeSchema(db: DatabaseSync): void {
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       category TEXT NOT NULL,
+      subcategory TEXT,
       duration_minutes INTEGER NOT NULL,
       price REAL NOT NULL,
       description TEXT,
@@ -282,7 +328,9 @@ function initializeSchema(db: DatabaseSync): void {
 
   ensureColumn(db, 'gift_cards', 'allowed_category', 'TEXT');
   ensureColumn(db, 'gift_invites', 'allowed_category', 'TEXT');
+  ensureColumn(db, 'services', 'subcategory', 'TEXT');
   syncBloomSkinCatalog(db);
+  syncServiceSubcategories(db);
 }
 
 function seedIfEmpty(db: DatabaseSync): void {
@@ -391,8 +439,8 @@ function seedIfEmpty(db: DatabaseSync): void {
     ];
 
     const insertService = db.prepare(`
-      INSERT INTO services (id, name, category, duration_minutes, price, description, active)
-      VALUES (?, ?, ?, ?, ?, ?, 1)
+      INSERT INTO services (id, name, category, subcategory, duration_minutes, price, description, active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
     `);
 
     for (const svc of services) {
@@ -400,6 +448,7 @@ function seedIfEmpty(db: DatabaseSync): void {
         randomUUID(),
         svc.name,
         svc.category,
+        svc.subcategory,
         svc.durationMinutes,
         svc.price,
         svc.description,

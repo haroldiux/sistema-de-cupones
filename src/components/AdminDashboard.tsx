@@ -147,7 +147,8 @@ export function AdminDashboard({
 
   // Services tab state
   const [svcName, setSvcName] = useState('');
-  const [svcCategory, setSvcCategory] = useState('Facial');
+  const [svcCategory, setSvcCategory] = useState('Fisioterapia Estética');
+  const [svcSubcategory, setSvcSubcategory] = useState('');
   const [svcDuration, setSvcDuration] = useState('60');
   const [svcPrice, setSvcPrice] = useState('');
   const [svcDesc, setSvcDesc] = useState('');
@@ -526,6 +527,7 @@ export function AdminDashboard({
         body: JSON.stringify({
           name: svcName,
           category: svcCategory,
+          subcategory: svcSubcategory.trim() || null,
           durationMinutes: Number(svcDuration),
           price: Number(svcPrice),
           description: svcDesc || null,
@@ -536,6 +538,7 @@ export function AdminDashboard({
         setSvcError(data.error ?? 'No se pudo crear el servicio.');
       } else {
         setSvcName('');
+        setSvcSubcategory('');
         setSvcPrice('');
         setSvcDesc('');
         await refreshAllData();
@@ -1869,11 +1872,9 @@ export function AdminDashboard({
                   onChange={(e) => setSvcCategory(e.target.value)}
                   className={inputClass}
                 >
-                  <option value="Facial">Facial</option>
-                  <option value="Cabello">Cabello</option>
+                  <option value="Fisioterapia Estética">Fisioterapia Estética</option>
                   <option value="Uñas">Uñas</option>
-                  <option value="Spa & Masajes">Spa &amp; Masajes</option>
-                  <option value="Cejas & Pestañas">Cejas &amp; Pestañas</option>
+                  <option value="Peluquería">Peluquería</option>
                 </select>
               </div>
               <div>
@@ -1889,6 +1890,19 @@ export function AdminDashboard({
                   className={inputClass}
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                Subcategoría (opcional)
+              </label>
+              <input
+                type="text"
+                value={svcSubcategory}
+                onChange={(e) => setSvcSubcategory(e.target.value)}
+                placeholder="Ej. Tratamientos Faciales, Corporales..."
+                className={inputClass}
+              />
             </div>
 
             <div>
@@ -1937,6 +1951,7 @@ export function AdminDashboard({
                 <div>
                   <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
                     {svc.category}
+                    {svc.subcategory ? ` · ${svc.subcategory}` : ''}
                   </span>
                   <h4 className="font-serif-display mt-1.5 text-xl font-normal text-[#f5efe6]">
                     {svc.name}

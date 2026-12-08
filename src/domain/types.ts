@@ -111,6 +111,7 @@ export interface SalonService {
   id: string;
   name: string;
   category: string;
+  subcategory: string | null;
   durationMinutes: number;
   price: number;
   description: string | null;

@@ -21,6 +21,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const body = (await request.json()) as {
       name?: string;
       category?: string;
+      subcategory?: string | null;
       durationMinutes?: number;
       price?: number;
       description?: string | null;
@@ -41,6 +42,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const service = serviceRepository.create({
       name,
       category,
+      subcategory: body.subcategory ?? null,
       durationMinutes: Number.isFinite(durationMinutes) ? durationMinutes : 60,
       price,
       description: body.description ?? null,
