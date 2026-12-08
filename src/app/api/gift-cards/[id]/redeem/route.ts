@@ -14,6 +14,7 @@ export async function POST(
     const { id } = await context.params;
     const body = (await request.json()) as {
       amount?: number;
+      serviceId?: string | null;
       serviceName?: string;
       notes?: string | null;
     };
@@ -21,6 +22,7 @@ export async function POST(
     const giftCard = giftCardService.redeemGiftCard({
       giftCardId: id,
       amount: Number(body.amount),
+      serviceId: body.serviceId ?? null,
       serviceName: body.serviceName ?? '',
       notes: body.notes ?? null,
       performedBy: admin.userId,

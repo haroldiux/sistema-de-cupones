@@ -23,6 +23,7 @@ export interface GiftCardVisualProps {
   qrToken: string;
   tierName: string;
   theme: CardTheme;
+  allowedCategory?: string | null;
   holderName: string;
   balance: number;
   faceValue: number;
@@ -323,6 +324,7 @@ export function GiftCardVisual({
   qrToken,
   tierName,
   theme,
+  allowedCategory,
   holderName,
   balance,
   faceValue,
@@ -337,6 +339,12 @@ export function GiftCardVisual({
 
   const style = THEME_STYLES[theme] ?? THEME_STYLES['obsidian-gold'];
   const statusInfo = STATUS_LABELS[status];
+  const effectiveCategory =
+    allowedCategory !== undefined
+      ? allowedCategory
+      : style.editionLabel
+        ? style.editionLabel.replace(/^Edición\s+/i, '')
+        : null;
 
   useEffect(() => {
     let active = true;
@@ -532,7 +540,9 @@ export function GiftCardVisual({
                     </p>
                   ) : (
                     <p className={`text-[11px] ${style.textMuted}`}>
-                      Presente este QR en caja para abonar cualquier servicio del salón.
+                      {effectiveCategory
+                        ? `Válida exclusivamente para servicios de ${effectiveCategory} en Ceci Beauty Studio.`
+                        : 'Presente este QR en caja para abonar cualquier servicio del salón.'}
                     </p>
                   )}
                 </div>

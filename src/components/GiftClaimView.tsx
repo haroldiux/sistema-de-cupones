@@ -11,7 +11,7 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
-import { BRAND_CONFIG } from '@/config/brand';
+import { BRAND_CONFIG, getAllowedCategoryForTheme } from '@/config/brand';
 import { formatCurrency } from '@/domain/card-utils';
 import type { PublicGiftInvite } from '@/domain/types';
 import { GiftCardVisual } from '@/components/GiftCardVisual';
@@ -149,7 +149,11 @@ export function GiftClaimView({ invite }: GiftClaimViewProps) {
           <strong className="font-medium text-[#e7ca92]">
             {formatCurrency(invite.faceValue)}
           </strong>{' '}
-          disponibles para disfrutar en cualquier servicio de{' '}
+          {(invite.allowedCategory ?? getAllowedCategoryForTheme(invite.theme))
+            ? `disponibles exclusivamente para servicios de ${
+                invite.allowedCategory ?? getAllowedCategoryForTheme(invite.theme)
+              } en `
+            : 'disponibles para disfrutar en cualquier servicio de '}
           {BRAND_CONFIG.fullName}. Crea tu usuario y contraseña para activar tu
           tarjeta digital.
         </p>
@@ -164,6 +168,9 @@ export function GiftClaimView({ invite }: GiftClaimViewProps) {
               qrToken={invite.token}
               tierName={invite.tierName}
               theme={invite.theme}
+              allowedCategory={
+                invite.allowedCategory ?? getAllowedCategoryForTheme(invite.theme)
+              }
               holderName={fullName.trim() || invite.recipientName || 'TU NOMBRE'}
               balance={invite.faceValue}
               faceValue={invite.faceValue}

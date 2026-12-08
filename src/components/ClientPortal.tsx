@@ -12,7 +12,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { BRAND_CONFIG } from '@/config/brand';
+import { BRAND_CONFIG, getAllowedCategoryForTheme } from '@/config/brand';
 import { formatCurrency } from '@/domain/card-utils';
 import type { GiftCardDetails, SalonService, User } from '@/domain/types';
 import { GiftCardVisual } from '@/components/GiftCardVisual';
@@ -154,19 +154,38 @@ export function ClientPortal({ user, cards, services }: ClientPortalProps) {
               </div>
             )}
 
-            {selectedCard && (
-              <GiftCardVisual
-                cardNumber={selectedCard.cardNumber}
-                qrToken={selectedCard.qrToken}
-                tierName={selectedCard.tierName}
-                theme={selectedCard.theme}
-                holderName={selectedCard.recipientName || user.fullName}
-                balance={selectedCard.balance}
-                faceValue={selectedCard.faceValue}
-                status={selectedCard.status}
-                giftMessage={selectedCard.giftMessage}
-              />
-            )}
+            {selectedCard && (() => {
+              const selectedAllowedCategory =
+                selectedCard.allowedCategory ??
+                getAllowedCategoryForTheme(selectedCard.theme);
+              return (
+                <div className="space-y-2.5">
+                  <div
+                    className={`inline-flex items-center gap-2 rounded-sm border px-3 py-1 text-[11px] font-medium ${
+                      selectedAllowedCategory
+                        ? 'border-amber-500/40 bg-amber-950/35 text-amber-200'
+                        : 'border-[#d0ae72]/30 bg-[#141210] text-[#e7ca92]'
+                    }`}
+                  >
+                    {selectedAllowedCategory
+                      ? `Exclusiva para servicios de: ${selectedAllowedCategory}`
+                      : 'Uso general · Válida en todos los servicios'}
+                  </div>
+                  <GiftCardVisual
+                    cardNumber={selectedCard.cardNumber}
+                    qrToken={selectedCard.qrToken}
+                    tierName={selectedCard.tierName}
+                    theme={selectedCard.theme}
+                    allowedCategory={selectedAllowedCategory}
+                    holderName={selectedCard.recipientName || user.fullName}
+                    balance={selectedCard.balance}
+                    faceValue={selectedCard.faceValue}
+                    status={selectedCard.status}
+                    giftMessage={selectedCard.giftMessage}
+                  />
+                </div>
+              );
+            })()}
 
             {/* Loyalty / Rewards Card */}
             <div className="rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-6 shadow-xs">

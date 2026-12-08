@@ -13,6 +13,7 @@ interface GiftInviteRow {
   token: string;
   tier_name: string;
   theme: CardTheme;
+  allowed_category: string | null;
   face_value: number;
   sale_price: number;
   sender_name: string | null;
@@ -32,6 +33,7 @@ function mapInvite(row: GiftInviteRow): GiftInvite {
     token: row.token,
     tierName: row.tier_name,
     theme: row.theme,
+    allowedCategory: row.allowed_category ?? null,
     faceValue: Number(row.face_value),
     salePrice: Number(row.sale_price),
     senderName: row.sender_name,
@@ -52,6 +54,7 @@ export const giftInviteRepository = {
       token: string;
       tierName: string;
       theme: CardTheme;
+      allowedCategory: string | null;
       faceValue: number;
       salePrice: number;
       senderName: string | null;
@@ -67,15 +70,16 @@ export const giftInviteRepository = {
 
     db.prepare(`
       INSERT INTO gift_invites (
-        id, token, tier_name, theme, face_value, sale_price,
+        id, token, tier_name, theme, allowed_category, face_value, sale_price,
         sender_name, recipient_name, gift_message, status, created_by, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
     `).run(
       id,
       input.token,
       input.tierName,
       input.theme,
+      input.allowedCategory,
       input.faceValue,
       input.salePrice,
       input.senderName,
@@ -90,6 +94,7 @@ export const giftInviteRepository = {
       token: input.token,
       tierName: input.tierName,
       theme: input.theme,
+      allowedCategory: input.allowedCategory,
       faceValue: input.faceValue,
       salePrice: input.salePrice,
       senderName: input.senderName,

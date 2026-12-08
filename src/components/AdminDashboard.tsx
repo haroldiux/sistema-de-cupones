@@ -23,8 +23,12 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { BRAND_CONFIG } from '@/config/brand';
-import { formatCurrency } from '@/domain/card-utils';
+import {
+  ALL_GIFT_CARD_PACKS,
+  BRAND_CONFIG,
+  getAllowedCategoryForTheme,
+} from '@/config/brand';
+import { calculateDiscountPercent, formatCurrency } from '@/domain/card-utils';
 import type {
   CardTheme,
   DashboardStats,
@@ -198,6 +202,10 @@ export function AdminDashboard({
         setLookupError(data.error ?? 'Tarjeta no encontrada.');
       } else {
         setScannedCard(data.giftCard);
+        setRedeemServiceId('');
+        setRedeemServiceName('');
+        setRedeemAmount('');
+        setRedeemNotes('');
       }
     } catch {
       setLookupError('Error de conexión al buscar la tarjeta.');
@@ -227,6 +235,7 @@ export function AdminDashboard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: Number(redeemAmount),
+          serviceId: redeemServiceId || null,
           serviceName: redeemServiceName,
           notes: redeemNotes || null,
         }),
@@ -264,7 +273,7 @@ export function AdminDashboard({
   }
 
   function applyPackPreset(packId: string) {
-    const pack = BRAND_CONFIG.packs.find((p) => p.id === packId);
+    const pack = ALL_GIFT_CARD_PACKS.find((p) => p.id === packId);
     if (!pack) return;
     setIssueTierName(pack.tierName);
     setIssueFaceValue(String(pack.faceValue));
@@ -801,7 +810,26 @@ export function AdminDashboard({
               </div>
             )}
 
-            {scannedCard && (
+            {scannedCard && (() => {
+              const scannedAllowedCategory =
+                scannedCard.allowedCategory ??
+                getAllowedCategoryForTheme(scannedCard.theme);
+              const compatibleServices = scannedAllowedCategory
+                ? services.filter(
+                    (svc) =>
+                      svc.category.trim().toLowerCase() ===
+                      scannedAllowedCategory.trim().toLowerCase(),
+                  )
+                : services;
+              const incompatibleServices = scannedAllowedCategory
+                ? services.filter(
+                    (svc) =>
+                      svc.category.trim().toLowerCase() !==
+                      scannedAllowedCategory.trim().toLowerCase(),
+                  )
+                : [];
+
+              return (
               <div className="rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-5">
                 <div className="mb-4 flex items-center justify-between border-b border-[#d0ae72]/20 pb-3">
                   <div>
@@ -825,6 +853,19 @@ export function AdminDashboard({
                   </div>
                 </div>
 
+                {scannedAllowedCategory ? (
+                  <div className="mb-4 rounded-sm border border-amber-500/40 bg-amber-950/35 px-3.5 py-2.5 text-xs text-amber-200">
+                    <strong className="font-semibold">
+                      Tarjeta exclusiva para: {scannedAllowedCategory}
+                    </strong>{' '}
+                    — Solo se pueden cobrar servicios de esta categoría.
+                  </div>
+                ) : (
+                  <div className="mb-4 inline-flex items-center gap-1.5 rounded-sm border border-[#d0ae72]/30 bg-[#0b0a09] px-3 py-1 text-[11px] font-medium text-[#e7ca92]">
+                    Uso general · Válida en todos los servicios
+                  </div>
+                )}
+
                 {redeemFeedback && (
                   <div
                     className={`mb-4 flex items-center gap-2 rounded-sm border px-3.5 py-2.5 text-xs font-semibold ${
@@ -841,21 +882,37 @@ export function AdminDashboard({
                 <form onSubmit={handleRedeemSubmit} className="space-y-3.5">
                   <div>
                     <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
-                      Elegir servicio del catálogo (opcional)
+                      {scannedAllowedCategory
+                        ? `Elegir servicio de ${scannedAllowedCategory} (obligatorio)`
+                        : 'Elegir servicio del catálogo (opcional)'}
                     </label>
                     <select
                       value={redeemServiceId}
+                      required={Boolean(scannedAllowedCategory)}
                       onChange={(e) =>
                         handleSelectServiceForRedeem(e.target.value)
                       }
                       className={inputClass}
                     >
-                      <option value="">-- Seleccionar servicio o ingresar manual --</option>
-                      {services.map((svc) => (
+                      <option value="">
+                        {scannedAllowedCategory
+                          ? `-- Seleccionar servicio de ${scannedAllowedCategory} --`
+                          : '-- Seleccionar servicio o ingresar manual --'}
+                      </option>
+                      {compatibleServices.map((svc) => (
                         <option key={svc.id} value={svc.id}>
                           {svc.name} ({formatCurrency(svc.price)})
                         </option>
                       ))}
+                      {incompatibleServices.length > 0 && (
+                        <optgroup label="No válidos para esta tarjeta">
+                          {incompatibleServices.map((svc) => (
+                            <option key={svc.id} value={svc.id} disabled>
+                              {svc.name} (No aplica · {svc.category})
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
                     </select>
                   </div>
 
@@ -867,10 +924,17 @@ export function AdminDashboard({
                       <input
                         type="text"
                         required
+                        readOnly={Boolean(scannedAllowedCategory)}
                         value={redeemServiceName}
                         onChange={(e) => setRedeemServiceName(e.target.value)}
-                        placeholder="Ej. Limpieza Facial"
-                        className={inputClass}
+                        placeholder={
+                          scannedAllowedCategory
+                            ? `Selecciona un servicio de ${scannedAllowedCategory}`
+                            : 'Ej. Limpieza Facial'
+                        }
+                        className={`${inputClass} ${
+                          scannedAllowedCategory ? 'opacity-80' : ''
+                        }`}
                       />
                     </div>
                     <div>
@@ -916,7 +980,8 @@ export function AdminDashboard({
                   </button>
                 </form>
               </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* Right column: Card visual preview */}
@@ -928,6 +993,10 @@ export function AdminDashboard({
                   qrToken={scannedCard.qrToken}
                   tierName={scannedCard.tierName}
                   theme={scannedCard.theme}
+                  allowedCategory={
+                    scannedCard.allowedCategory ??
+                    getAllowedCategoryForTheme(scannedCard.theme)
+                  }
                   holderName={
                     scannedCard.recipientName || scannedCard.owner.fullName
                   }
@@ -1113,25 +1182,60 @@ export function AdminDashboard({
                 2. Valor de la Gift Card y precio de venta
               </h2>
 
-              <div className="mt-3 flex flex-wrap gap-2">
-                {BRAND_CONFIG.packs.map((pack) => (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    onClick={() => applyPackPreset(pack.id)}
-                    className={`rounded-sm border px-3.5 py-2 text-left text-xs transition-colors ${
-                      Number(issueFaceValue) === pack.faceValue &&
-                      Number(issueSalePrice) === pack.salePrice
-                        ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
-                        : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#f5efe6] hover:border-[#d0ae72]'
-                    }`}
-                  >
-                    <span className="block font-semibold">{pack.tierName}</span>
-                    <span className="opacity-85">
-                      Saldo {pack.faceValue} Bs · Cobra {pack.salePrice} Bs
-                    </span>
-                  </button>
-                ))}
+              <div className="mt-3 space-y-2.5">
+                <div>
+                  <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Generales (todos los servicios · 4%–7% dto.)
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {BRAND_CONFIG.packs.map((pack) => (
+                      <button
+                        key={pack.id}
+                        type="button"
+                        onClick={() => applyPackPreset(pack.id)}
+                        className={`rounded-sm border px-3 py-1.5 text-left text-xs transition-colors ${
+                          Number(issueFaceValue) === pack.faceValue &&
+                          Number(issueSalePrice) === pack.salePrice &&
+                          issueTheme === pack.theme
+                            ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                            : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#f5efe6] hover:border-[#d0ae72]'
+                        }`}
+                      >
+                        <span className="block font-semibold">{pack.tierName}</span>
+                        <span className="opacity-85">
+                          Saldo {pack.faceValue} Bs · Cobra {pack.salePrice} Bs
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d0ae72]">
+                    Por servicio (uso exclusivo · 13%–15% dto.)
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {BRAND_CONFIG.servicePacks.map((pack) => (
+                      <button
+                        key={pack.id}
+                        type="button"
+                        onClick={() => applyPackPreset(pack.id)}
+                        className={`rounded-sm border px-3 py-1.5 text-left text-xs transition-colors ${
+                          Number(issueFaceValue) === pack.faceValue &&
+                          Number(issueSalePrice) === pack.salePrice &&
+                          issueTheme === pack.theme
+                            ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                            : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#f5efe6] hover:border-[#d0ae72]'
+                        }`}
+                      >
+                        <span className="block font-semibold">{pack.tierName}</span>
+                        <span className="opacity-85">
+                          Saldo {pack.faceValue} Bs · Cobra {pack.salePrice} Bs
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -1249,10 +1353,38 @@ export function AdminDashboard({
                         ))}
                     </div>
                     <p className="text-[10px] text-[#a89e90]">
-                      Contexto sugerido:{' '}
-                      <span className="text-[#f5efe6]">
-                        {BRAND_CONFIG.themes.find((t) => t.id === issueTheme)?.serviceContext}
-                      </span>
+                      {getAllowedCategoryForTheme(issueTheme) ? (
+                        <>
+                          Regla:{' '}
+                          <span className="font-semibold text-amber-200">
+                            Solo válida en servicios de{' '}
+                            {getAllowedCategoryForTheme(issueTheme)}
+                          </span>{' '}
+                          · Ahorro:{' '}
+                          <span className="text-emerald-400">
+                            {calculateDiscountPercent(
+                              Number(issueFaceValue) || 0,
+                              Number(issueSalePrice) || 0,
+                            )}
+                            %
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          Regla:{' '}
+                          <span className="text-[#f5efe6]">
+                            Uso general (válida en todos los servicios)
+                          </span>{' '}
+                          · Ahorro:{' '}
+                          <span className="text-emerald-400">
+                            {calculateDiscountPercent(
+                              Number(issueFaceValue) || 0,
+                              Number(issueSalePrice) || 0,
+                            )}
+                            %
+                          </span>
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -1308,6 +1440,7 @@ export function AdminDashboard({
                 }
                 tierName={issueTierName || 'Gift Card Ceci Beauty Studio'}
                 theme={issueTheme}
+                allowedCategory={getAllowedCategoryForTheme(issueTheme)}
                 holderName={
                   issueRecipientName.trim() ||
                   (clientMode === 'invite'
@@ -1853,6 +1986,10 @@ export function AdminDashboard({
               qrToken={previewCard.qrToken}
               tierName={previewCard.tierName}
               theme={previewCard.theme}
+              allowedCategory={
+                previewCard.allowedCategory ??
+                getAllowedCategoryForTheme(previewCard.theme)
+              }
               holderName={
                 previewCard.recipientName || previewCard.owner.fullName
               }

@@ -12,7 +12,10 @@ import {
   QrCode,
   Sparkles,
 } from 'lucide-react';
-import { BRAND_CONFIG } from '@/config/brand';
+import {
+  ALL_GIFT_CARD_PACKS,
+  BRAND_CONFIG,
+} from '@/config/brand';
 import { calculateDiscountPercent, formatCurrency } from '@/domain/card-utils';
 import type { CardTheme, SalonService, UserRole } from '@/domain/types';
 import { GiftCardVisual } from '@/components/GiftCardVisual';
@@ -25,10 +28,14 @@ interface StorefrontShowcaseProps {
 export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) {
   const [selectedPackId, setSelectedPackId] = useState(BRAND_CONFIG.packs[1].id);
   const [selectedTheme, setSelectedTheme] = useState<CardTheme>('obsidian-gold');
+  const [packTab, setPackTab] = useState<'general' | 'service'>('general');
 
   const activePack =
-    BRAND_CONFIG.packs.find((p) => p.id === selectedPackId) ??
+    ALL_GIFT_CARD_PACKS.find((p) => p.id === selectedPackId) ??
     BRAND_CONFIG.packs[1];
+
+  const displayedPacks =
+    packTab === 'general' ? BRAND_CONFIG.packs : BRAND_CONFIG.servicePacks;
 
   const activeTheme =
     BRAND_CONFIG.themes.find((t) => t.id === selectedTheme) ??
@@ -216,6 +223,7 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
                   qrToken="CECI-RADI-500A"
                   tierName={activePack.tierName}
                   theme={selectedTheme}
+                  allowedCategory={activeTheme.allowedCategory}
                   holderName="SOFÍA MENDOZA"
                   balance={activePack.faceValue}
                   faceValue={activePack.faceValue}
@@ -275,7 +283,32 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
           </div>
 
           <div className="space-y-4 lg:col-span-7">
-            {BRAND_CONFIG.packs.map((pack, index) => {
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setPackTab('general')}
+                className={`rounded-sm border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
+                  packTab === 'general'
+                    ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                    : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60 hover:text-[#f5efe6]'
+                }`}
+              >
+                Tarjetas Generales (4% – 7% dto.)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPackTab('service')}
+                className={`rounded-sm border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
+                  packTab === 'service'
+                    ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                    : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60 hover:text-[#f5efe6]'
+                }`}
+              >
+                Por Servicio (hasta 15% dto.)
+              </button>
+            </div>
+
+            {displayedPacks.map((pack, index) => {
               const discount = calculateDiscountPercent(
                 pack.faceValue,
                 pack.salePrice,
@@ -293,12 +326,23 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-serif-display text-sm italic text-[#d0ae72]">
                         0{index + 1}
                       </span>
                       <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-3 py-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-[#e7ca92]">
                         {pack.badge}
+                      </span>
+                      <span
+                        className={`rounded-sm border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                          pack.allowedCategory
+                            ? 'border-amber-500/40 bg-amber-950/40 text-amber-200'
+                            : 'border-white/10 bg-[#0b0a09] text-[#a89e90]'
+                        }`}
+                      >
+                        {pack.allowedCategory
+                          ? `Solo ${pack.allowedCategory}`
+                          : 'Todos los servicios'}
                       </span>
                     </div>
                     {discount > 0 && (

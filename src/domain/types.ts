@@ -22,6 +22,7 @@ export interface GiftInvite {
   token: string;
   tierName: string;
   theme: CardTheme;
+  allowedCategory: string | null;
   faceValue: number;
   salePrice: number;
   senderName: string | null;
@@ -39,6 +40,7 @@ export interface PublicGiftInvite {
   token: string;
   tierName: string;
   theme: CardTheme;
+  allowedCategory: string | null;
   faceValue: number;
   senderName: string | null;
   recipientName: string | null;
@@ -75,6 +77,7 @@ export interface GiftCard {
   qrToken: string;
   tierName: string;
   theme: CardTheme;
+  allowedCategory: string | null;
   faceValue: number;
   salePrice: number;
   balance: number;

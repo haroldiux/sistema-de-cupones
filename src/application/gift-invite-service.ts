@@ -10,7 +10,7 @@ import {
   NotFoundError,
   ValidationError,
 } from '@/domain/errors';
-import { CARD_THEME_IDS } from '@/config/brand';
+import { CARD_THEME_IDS, getAllowedCategoryForTheme } from '@/config/brand';
 import type {
   CardTheme,
   GiftCardDetails,
@@ -53,6 +53,7 @@ export const giftInviteService = {
     const theme: CardTheme = CARD_THEME_IDS.includes(input.theme)
       ? input.theme
       : 'obsidian-gold';
+    const allowedCategory = getAllowedCategoryForTheme(theme);
 
     let token = generateInviteToken();
     while (giftInviteRepository.findByToken(token)) {
@@ -63,6 +64,7 @@ export const giftInviteService = {
       token,
       tierName: input.tierName.trim(),
       theme,
+      allowedCategory,
       faceValue,
       salePrice,
       senderName: input.senderName?.trim() || null,
@@ -81,6 +83,8 @@ export const giftInviteService = {
       token: invite.token,
       tierName: invite.tierName,
       theme: invite.theme,
+      allowedCategory:
+        invite.allowedCategory ?? getAllowedCategoryForTheme(invite.theme),
       faceValue: invite.faceValue,
       senderName: invite.senderName,
       recipientName: invite.recipientName,
@@ -161,6 +165,8 @@ export const giftInviteService = {
           qrToken,
           tierName: invite.tierName,
           theme: invite.theme,
+          allowedCategory:
+            invite.allowedCategory ?? getAllowedCategoryForTheme(invite.theme),
           faceValue: invite.faceValue,
           salePrice: invite.salePrice,
           giftMessage: invite.giftMessage,

@@ -19,6 +19,7 @@ interface GiftCardRow {
   qr_token: string;
   tier_name: string;
   theme: CardTheme;
+  allowed_category: string | null;
   face_value: number;
   sale_price: number;
   balance: number;
@@ -57,6 +58,7 @@ function mapGiftCard(row: GiftCardRow): GiftCard {
     qrToken: row.qr_token,
     tierName: row.tier_name,
     theme: row.theme,
+    allowedCategory: row.allowed_category ?? null,
     faceValue: Number(row.face_value),
     salePrice: Number(row.sale_price),
     balance: Number(row.balance),
@@ -254,6 +256,7 @@ export const giftCardRepository = {
       qrToken: string;
       tierName: string;
       theme: CardTheme;
+      allowedCategory: string | null;
       faceValue: number;
       salePrice: number;
       giftMessage: string | null;
@@ -268,10 +271,10 @@ export const giftCardRepository = {
 
     db.prepare(`
       INSERT INTO gift_cards (
-        id, user_id, card_number, qr_token, tier_name, theme,
+        id, user_id, card_number, qr_token, tier_name, theme, allowed_category,
         face_value, sale_price, balance, status, gift_message, recipient_name, expires_at, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?)
     `).run(
       id,
       input.userId,
@@ -279,6 +282,7 @@ export const giftCardRepository = {
       input.qrToken,
       input.tierName,
       input.theme,
+      input.allowedCategory,
       input.faceValue,
       input.salePrice,
       input.faceValue,
@@ -295,6 +299,7 @@ export const giftCardRepository = {
       qrToken: input.qrToken,
       tierName: input.tierName,
       theme: input.theme,
+      allowedCategory: input.allowedCategory,
       faceValue: input.faceValue,
       salePrice: input.salePrice,
       balance: input.faceValue,

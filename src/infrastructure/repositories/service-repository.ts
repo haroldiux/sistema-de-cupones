@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { DatabaseSync } from 'node:sqlite';
 import { getDb } from '@/infrastructure/db/database';
 import type { SalonService } from '@/domain/types';
 
@@ -33,6 +34,24 @@ export const serviceRepository = {
       )
       .all() as unknown as ServiceRow[];
     return rows.map(mapService);
+  },
+
+  findById(id: string, dbOverride?: DatabaseSync): SalonService | null {
+    const db = dbOverride ?? getDb();
+    const row = db
+      .prepare('SELECT * FROM services WHERE id = ? LIMIT 1')
+      .get(id) as ServiceRow | undefined;
+    return row ? mapService(row) : null;
+  },
+
+  findByName(name: string, dbOverride?: DatabaseSync): SalonService | null {
+    const normalized = name.trim().toLowerCase();
+    if (!normalized) return null;
+    const db = dbOverride ?? getDb();
+    const row = db
+      .prepare('SELECT * FROM services WHERE LOWER(TRIM(name)) = ? LIMIT 1')
+      .get(normalized) as ServiceRow | undefined;
+    return row ? mapService(row) : null;
   },
 
   create(input: {

@@ -8,6 +8,20 @@ const globalForDb = globalThis as unknown as {
   __lumiereDb?: DatabaseSync;
 };
 
+function ensureColumn(
+  db: DatabaseSync,
+  table: string,
+  column: string,
+  definition: string,
+): void {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{
+    name: string;
+  }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 function initializeSchema(db: DatabaseSync): void {
   db.exec(`
     PRAGMA foreign_keys = ON;
@@ -31,6 +45,7 @@ function initializeSchema(db: DatabaseSync): void {
       qr_token TEXT UNIQUE NOT NULL,
       tier_name TEXT NOT NULL,
       theme TEXT NOT NULL,
+      allowed_category TEXT,
       face_value REAL NOT NULL,
       sale_price REAL NOT NULL,
       balance REAL NOT NULL,
@@ -69,6 +84,7 @@ function initializeSchema(db: DatabaseSync): void {
       token TEXT UNIQUE NOT NULL,
       tier_name TEXT NOT NULL,
       theme TEXT NOT NULL,
+      allowed_category TEXT,
       face_value REAL NOT NULL,
       sale_price REAL NOT NULL,
       sender_name TEXT,
@@ -82,6 +98,9 @@ function initializeSchema(db: DatabaseSync): void {
       created_at TEXT NOT NULL
     );
   `);
+
+  ensureColumn(db, 'gift_cards', 'allowed_category', 'TEXT');
+  ensureColumn(db, 'gift_invites', 'allowed_category', 'TEXT');
 }
 
 function seedIfEmpty(db: DatabaseSync): void {

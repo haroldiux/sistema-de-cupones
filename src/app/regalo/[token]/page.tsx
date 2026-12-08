@@ -1,3 +1,4 @@
+import { getAllowedCategoryForTheme } from '@/config/brand';
 import { giftInviteRepository } from '@/infrastructure/repositories/gift-invite-repository';
 import { getSessionUser } from '@/infrastructure/auth/crypto';
 import { GiftClaimView } from '@/components/GiftClaimView';
@@ -19,6 +20,8 @@ export default async function RegaloTokenPage(props: {
         token: found.token,
         tierName: found.tierName,
         theme: found.theme,
+        allowedCategory:
+          found.allowedCategory ?? getAllowedCategoryForTheme(found.theme),
         faceValue: found.faceValue,
         senderName: found.senderName,
         recipientName: found.recipientName,
