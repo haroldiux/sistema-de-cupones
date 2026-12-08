@@ -20,6 +20,7 @@ import type {
 } from '@/domain/types';
 import { hashPassword } from '@/infrastructure/auth/crypto';
 import { withTransaction } from '@/infrastructure/db/database';
+import { configRepository } from '@/infrastructure/repositories/config-repository';
 import { giftCardRepository } from '@/infrastructure/repositories/gift-card-repository';
 import { giftInviteRepository } from '@/infrastructure/repositories/gift-invite-repository';
 import { userRepository } from '@/infrastructure/repositories/user-repository';
@@ -192,7 +193,8 @@ export const giftInviteService = {
         db,
       );
 
-      const points = calculateRewardPoints(invite.salePrice);
+      const { pointsPerBs } = configRepository.getSettings();
+      const points = calculateRewardPoints(invite.salePrice, pointsPerBs);
       userRepository.addRewardPoints(user.id, points, db);
 
       giftInviteRepository.markClaimed(invite.id, user.id, card.id, db);

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { ALL_GIFT_CARD_PACKS, BRAND_CONFIG } from '@/config/brand';
 import { hashPassword } from '@/infrastructure/auth/crypto';
 
 const globalForDb = globalThis as unknown as {
@@ -324,6 +325,48 @@ function initializeSchema(db: DatabaseSync): void {
       claimed_at TEXT,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS gift_card_packs (
+      id TEXT PRIMARY KEY,
+      tier_name TEXT NOT NULL,
+      face_value REAL NOT NULL,
+      sale_price REAL NOT NULL,
+      theme TEXT NOT NULL,
+      allowed_category TEXT,
+      badge TEXT NOT NULL,
+      description TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS reward_items (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT,
+      points_cost INTEGER NOT NULL,
+      reward_type TEXT NOT NULL DEFAULT 'SERVICE',
+      credit_value REAL NOT NULL DEFAULT 0,
+      category TEXT,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS reward_redemptions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id),
+      reward_item_id TEXT NOT NULL REFERENCES reward_items(id),
+      reward_name TEXT NOT NULL,
+      points_spent INTEGER NOT NULL,
+      voucher_code TEXT UNIQUE NOT NULL,
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      notes TEXT,
+      created_at TEXT NOT NULL
+    );
   `);
 
   ensureColumn(db, 'gift_cards', 'allowed_category', 'TEXT');
@@ -331,6 +374,105 @@ function initializeSchema(db: DatabaseSync): void {
   ensureColumn(db, 'services', 'subcategory', 'TEXT');
   syncBloomSkinCatalog(db);
   syncServiceSubcategories(db);
+  seedConfigurableDefaults(db);
+}
+
+function seedConfigurableDefaults(db: DatabaseSync): void {
+  const insertSetting = db.prepare(
+    'INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)',
+  );
+  insertSetting.run('points_per_bs', String(BRAND_CONFIG.pointsPerBs));
+  insertSetting.run('whatsapp', BRAND_CONFIG.whatsapp);
+  insertSetting.run('address', BRAND_CONFIG.address);
+  insertSetting.run('reward_tiers', JSON.stringify(BRAND_CONFIG.rewardTiers));
+
+  const packCount = db
+    .prepare('SELECT COUNT(*) AS count FROM gift_card_packs')
+    .get() as { count: number };
+  if (packCount.count === 0) {
+    const insertPack = db.prepare(`
+      INSERT INTO gift_card_packs (
+        id, tier_name, face_value, sale_price, theme, allowed_category,
+        badge, description, sort_order, active
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    `);
+    ALL_GIFT_CARD_PACKS.forEach((pack, index) => {
+      insertPack.run(
+        pack.id,
+        pack.tierName,
+        pack.faceValue,
+        pack.salePrice,
+        pack.theme,
+        pack.allowedCategory,
+        pack.badge,
+        pack.description,
+        index,
+      );
+    });
+  }
+
+  const rewardCount = db
+    .prepare('SELECT COUNT(*) AS count FROM reward_items')
+    .get() as { count: number };
+  if (rewardCount.count === 0) {
+    const now = new Date().toISOString();
+    const insertReward = db.prepare(`
+      INSERT INTO reward_items (
+        id, name, description, points_cost, reward_type, credit_value, category, active, created_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+    `);
+    const defaults = [
+      {
+        name: 'Bono de 25 Bs en saldo',
+        description:
+          'Descuento directo de 25 Bs aplicable a cualquier servicio o recarga.',
+        pointsCost: 100,
+        rewardType: 'CREDIT',
+        creditValue: 25,
+        category: null,
+      },
+      {
+        name: 'Drenaje linfático o Maderoterapia (30 min)',
+        description: 'Una sesión individual de 30 minutos en Bloom Skin.',
+        pointsCost: 200,
+        rewardType: 'SERVICE',
+        creditValue: 0,
+        category: 'Fisioterapia Estética',
+      },
+      {
+        name: 'Limpieza facial profunda',
+        description:
+          'Protocolo completo de 60 minutos para renovar y purificar la piel.',
+        pointsCost: 250,
+        rewardType: 'SERVICE',
+        creditValue: 0,
+        category: 'Fisioterapia Estética',
+      },
+      {
+        name: 'Bono VIP de 100 Bs en servicios',
+        description:
+          'Crédito preferencial de 100 Bs para cualquier área del estudio.',
+        pointsCost: 350,
+        rewardType: 'CREDIT',
+        creditValue: 100,
+        category: null,
+      },
+    ];
+    for (const item of defaults) {
+      insertReward.run(
+        randomUUID(),
+        item.name,
+        item.description,
+        item.pointsCost,
+        item.rewardType,
+        item.creditValue,
+        item.category,
+        now,
+      );
+    }
+  }
 }
 
 function seedIfEmpty(db: DatabaseSync): void {

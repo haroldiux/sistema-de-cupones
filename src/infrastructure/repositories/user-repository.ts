@@ -42,8 +42,8 @@ export const userRepository = {
     return row ? mapUserWithHash(row) : null;
   },
 
-  findById(id: string): User | null {
-    const db = getDb();
+  findById(id: string, dbOverride?: DatabaseSync): User | null {
+    const db = dbOverride ?? getDb();
     const row = db
       .prepare('SELECT * FROM users WHERE id = ?')
       .get(id) as UserRow | undefined;
@@ -122,6 +122,22 @@ export const userRepository = {
     db.prepare(
       'UPDATE users SET reward_points = reward_points + ? WHERE id = ?',
     ).run(Math.floor(pointsToAdd), userId);
+  },
+
+  deductRewardPoints(
+    userId: string,
+    pointsToDeduct: number,
+    dbOverride?: DatabaseSync,
+  ): boolean {
+    const cost = Math.floor(pointsToDeduct);
+    if (cost <= 0) return false;
+    const db = dbOverride ?? getDb();
+    const res = db
+      .prepare(
+        'UPDATE users SET reward_points = reward_points - ? WHERE id = ? AND reward_points >= ?',
+      )
+      .run(cost, userId, cost);
+    return Number(res.changes) > 0;
   },
 
   countClients(): number {

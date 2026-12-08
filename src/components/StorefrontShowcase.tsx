@@ -12,26 +12,48 @@ import {
   QrCode,
   Sparkles,
 } from 'lucide-react';
-import {
-  ALL_GIFT_CARD_PACKS,
-  BRAND_CONFIG,
-} from '@/config/brand';
+import { BRAND_CONFIG } from '@/config/brand';
 import { calculateDiscountPercent, formatCurrency } from '@/domain/card-utils';
-import type { CardTheme, SalonService, UserRole } from '@/domain/types';
+import type {
+  AppSettings,
+  CardTheme,
+  GiftCardPackRecord,
+  RewardItem,
+  SalonService,
+  UserRole,
+} from '@/domain/types';
 import { GiftCardVisual } from '@/components/GiftCardVisual';
 
 interface StorefrontShowcaseProps {
   services: SalonService[];
+  packs: GiftCardPackRecord[];
+  rewardItems: RewardItem[];
+  settings: AppSettings;
   user: { fullName: string; role: UserRole } | null;
 }
 
-export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) {
-  const [selectedPackId, setSelectedPackId] = useState(BRAND_CONFIG.packs[1].id);
-  const [selectedTheme, setSelectedTheme] = useState<CardTheme>('obsidian-gold');
+export function StorefrontShowcase({
+  services,
+  packs,
+  rewardItems,
+  settings,
+  user,
+}: StorefrontShowcaseProps) {
+  const generalPacks = packs.filter((p) => !p.allowedCategory);
+  const servicePacks = packs.filter((p) => Boolean(p.allowedCategory));
+  const defaultPack = generalPacks[1] ?? generalPacks[0] ?? packs[0];
+
+  const [selectedPackId, setSelectedPackId] = useState(defaultPack?.id ?? '');
+  const [selectedTheme, setSelectedTheme] = useState<CardTheme>(
+    defaultPack?.theme ?? 'obsidian-gold',
+  );
   const [packTab, setPackTab] = useState<'general' | 'service'>('general');
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('ALL');
   const [serviceSubcategoryFilter, setServiceSubcategoryFilter] =
     useState<string>('ALL');
+
+  const bsPerPoint =
+    settings.pointsPerBs > 0 ? Math.round(1 / settings.pointsPerBs) : 10;
 
   const SUBCATEGORY_ORDER = [
     'Tratamientos Faciales',
@@ -86,11 +108,21 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
   }));
 
   const activePack =
-    ALL_GIFT_CARD_PACKS.find((p) => p.id === selectedPackId) ??
-    BRAND_CONFIG.packs[1];
+    packs.find((p) => p.id === selectedPackId) ??
+    defaultPack ?? {
+      id: 'fallback',
+      tierName: 'Gift Card Ceci Beauty Studio',
+      faceValue: 500,
+      salePrice: 480,
+      theme: 'obsidian-gold' as CardTheme,
+      allowedCategory: null,
+      badge: '',
+      description: '',
+      sortOrder: 0,
+      active: true,
+    };
 
-  const displayedPacks =
-    packTab === 'general' ? BRAND_CONFIG.packs : BRAND_CONFIG.servicePacks;
+  const displayedPacks = packTab === 'general' ? generalPacks : servicePacks;
 
   const activeTheme =
     BRAND_CONFIG.themes.find((t) => t.id === selectedTheme) ??
@@ -419,7 +451,7 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
                         <CheckCircle2 className="h-3.5 w-3.5 text-[#d0ae72]" />
                         <span>
                           Acredita{' '}
-                          {Math.floor(pack.salePrice * BRAND_CONFIG.pointsPerBs)}{' '}
+                          {Math.floor(pack.salePrice * settings.pointsPerBs)}{' '}
                           puntos del Club Ceci
                         </span>
                       </div>
@@ -587,7 +619,7 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
             <div className="space-y-2.5 lg:col-span-5">
               <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d0ae72]">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>Club Ceci · 1 punto cada 10 Bs</span>
+                <span>Club Ceci · 1 punto cada {bsPerPoint} Bs</span>
               </div>
               <p className="text-sm leading-relaxed text-[#a89e90]">
                 Utiliza tu saldo en cualquiera de nuestros rituales y acumula puntos
@@ -599,9 +631,9 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
                 Reservas &amp; Atención
               </span>
               <p className="mt-1.5 font-medium text-[#f5efe6]">
-                WhatsApp: {BRAND_CONFIG.whatsapp}
+                WhatsApp: {settings.whatsapp}
               </p>
-              <p className="mt-0.5 leading-relaxed">{BRAND_CONFIG.address}</p>
+              <p className="mt-0.5 leading-relaxed">{settings.address}</p>
             </div>
           </div>
 
@@ -727,7 +759,7 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
 
                       <div className="mt-5 flex items-center justify-between border-t border-[#d0ae72]/15 pt-3.5">
                         <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#a89e90]">
-                          +{Math.floor(svc.price * BRAND_CONFIG.pointsPerBs)} pts
+                          +{Math.floor(svc.price * settings.pointsPerBs)} pts
                         </span>
                         <span className="font-serif-display text-2xl font-medium text-[#e7ca92]">
                           {formatCurrency(svc.price)}
@@ -740,6 +772,77 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
             ))}
           </div>
         </div>
+      </section>
+
+      {/* 04 / TIENDA DE PUNTOS & CLUB CECI */}
+      <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+        <div className="mb-12 text-center">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#d0ae72]">
+            Colección 04 · Recompensas
+          </span>
+          <h2 className="font-serif-display mt-2 text-4xl font-normal text-[#f5efe6] sm:text-5xl">
+            Club Ceci &amp; <em className="italic text-[#e7ca92]">Tienda de puntos</em>
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-[#a89e90]">
+            Acumula 1 punto cada {bsPerPoint} Bs en tus recargas y consumos para
+            subir de nivel y canjear premios desde tu portal.
+          </p>
+          <div className="mx-auto mt-4 h-px w-16 bg-[#d0ae72]/60" />
+        </div>
+
+        {/* Niveles del Club */}
+        <div className="mb-10 grid gap-4 sm:grid-cols-3">
+          {settings.rewardTiers.map((tier, idx) => (
+            <div
+              key={`${tier.name}-${idx}`}
+              className="rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-serif-display text-sm italic text-[#d0ae72]">
+                  0{idx + 1}
+                </span>
+                <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e7ca92]">
+                  {tier.minPoints}+ pts
+                </span>
+              </div>
+              <h3 className="font-serif-display mt-3 text-2xl font-normal text-[#f5efe6]">
+                {tier.name}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#a89e90]">
+                {tier.perk}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Premios canjeables */}
+        {rewardItems.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {rewardItems.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-5 transition-colors hover:border-[#d0ae72]/55"
+              >
+                <div>
+                  <span className="inline-block rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e7ca92]">
+                    {item.pointsCost} puntos
+                  </span>
+                  <h4 className="font-serif-display mt-3 text-xl font-normal text-[#f5efe6]">
+                    {item.name}
+                  </h4>
+                  {item.description && (
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#a89e90]">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+                <div className="mt-4 border-t border-white/10 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d0ae72]">
+                  {item.category ? `Área: ${item.category}` : 'Canje general en recepción'}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );

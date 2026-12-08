@@ -3,6 +3,7 @@ import { dashboardService } from '@/application/dashboard-service';
 import { AdminDashboard } from '@/components/AdminDashboard';
 import { Navbar } from '@/components/Navbar';
 import { getSessionUser } from '@/infrastructure/auth/crypto';
+import { configRepository } from '@/infrastructure/repositories/config-repository';
 import { giftCardRepository } from '@/infrastructure/repositories/gift-card-repository';
 import { giftInviteRepository } from '@/infrastructure/repositories/gift-invite-repository';
 import { serviceRepository } from '@/infrastructure/repositories/service-repository';
@@ -25,6 +26,10 @@ export default async function AdminPage() {
   const clients = userRepository.listClients();
   const services = serviceRepository.listActive();
   const invites = giftInviteRepository.listAll();
+  const packs = configRepository.listPacks(true);
+  const rewardItems = configRepository.listRewardItems(true);
+  const redemptions = configRepository.listAllRedemptions();
+  const settings = configRepository.getSettings();
 
   return (
     <div className="min-h-screen">
@@ -38,6 +43,10 @@ export default async function AdminPage() {
         initialClients={clients}
         initialServices={services}
         initialInvites={invites}
+        initialPacks={packs}
+        initialRewardItems={rewardItems}
+        initialRedemptions={redemptions}
+        initialSettings={settings}
       />
     </div>
   );

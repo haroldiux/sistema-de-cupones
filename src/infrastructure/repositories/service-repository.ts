@@ -91,4 +91,62 @@ export const serviceRepository = {
       active: true,
     };
   },
+
+  update(
+    id: string,
+    input: {
+      name: string;
+      category: string;
+      subcategory?: string | null;
+      durationMinutes: number;
+      price: number;
+      description: string | null;
+      active?: boolean;
+    },
+  ): SalonService | null {
+    const db = getDb();
+    const existing = this.findById(id, db);
+    if (!existing) return null;
+
+    const cleanName = input.name.trim();
+    const cleanCategory = input.category.trim();
+    const cleanSubcategory = input.subcategory?.trim() || null;
+    const duration = Math.max(5, Math.round(input.durationMinutes));
+    const cleanDesc = input.description ? input.description.trim() : null;
+    const isActive = input.active ?? existing.active;
+
+    db.prepare(`
+      UPDATE services
+      SET name = ?, category = ?, subcategory = ?, duration_minutes = ?, price = ?, description = ?, active = ?
+      WHERE id = ?
+    `).run(
+      cleanName,
+      cleanCategory,
+      cleanSubcategory,
+      duration,
+      input.price,
+      cleanDesc,
+      isActive ? 1 : 0,
+      id,
+    );
+
+    return {
+      id,
+      name: cleanName,
+      category: cleanCategory,
+      subcategory: cleanSubcategory,
+      durationMinutes: duration,
+      price: input.price,
+      description: cleanDesc,
+      active: isActive,
+    };
+  },
+
+  remove(id: string): boolean {
+    const db = getDb();
+    const result = db
+      .prepare('UPDATE services SET active = 0 WHERE id = ?')
+      .run(id);
+    return Number(result.changes) > 0;
+  },
 };

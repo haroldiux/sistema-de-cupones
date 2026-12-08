@@ -17,6 +17,7 @@ import type {
   GiftCardStatus,
 } from '@/domain/types';
 import { withTransaction } from '@/infrastructure/db/database';
+import { configRepository } from '@/infrastructure/repositories/config-repository';
 import { giftCardRepository } from '@/infrastructure/repositories/gift-card-repository';
 import { serviceRepository } from '@/infrastructure/repositories/service-repository';
 import { userRepository } from '@/infrastructure/repositories/user-repository';
@@ -101,7 +102,8 @@ export const giftCardService = {
         db,
       );
 
-      const points = calculateRewardPoints(salePrice);
+      const { pointsPerBs } = configRepository.getSettings();
+      const points = calculateRewardPoints(salePrice, pointsPerBs);
       userRepository.addRewardPoints(owner.id, points, db);
 
       const details = giftCardRepository.findDetailsById(card.id, db);
@@ -183,7 +185,8 @@ export const giftCardService = {
         db,
       );
 
-      const points = calculateRewardPoints(amount);
+      const { pointsPerBs } = configRepository.getSettings();
+      const points = calculateRewardPoints(amount, pointsPerBs);
       userRepository.addRewardPoints(card.userId, points, db);
 
       const details = giftCardRepository.findDetailsById(card.id, db);
@@ -239,7 +242,8 @@ export const giftCardService = {
         db,
       );
 
-      const points = calculateRewardPoints(salePrice);
+      const { pointsPerBs } = configRepository.getSettings();
+      const points = calculateRewardPoints(salePrice, pointsPerBs);
       userRepository.addRewardPoints(card.userId, points, db);
 
       const details = giftCardRepository.findDetailsById(card.id, db);

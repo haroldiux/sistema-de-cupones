@@ -14,13 +14,23 @@ import {
 } from 'lucide-react';
 import { BRAND_CONFIG, getAllowedCategoryForTheme } from '@/config/brand';
 import { formatCurrency } from '@/domain/card-utils';
-import type { GiftCardDetails, SalonService, User } from '@/domain/types';
+import type {
+  AppSettings,
+  GiftCardDetails,
+  RewardItem,
+  RewardRedemption,
+  SalonService,
+  User,
+} from '@/domain/types';
 import { GiftCardVisual } from '@/components/GiftCardVisual';
 
 interface ClientPortalProps {
   user: User;
   cards: GiftCardDetails[];
   services: SalonService[];
+  settings: AppSettings;
+  rewardItems: RewardItem[];
+  initialRedemptions: RewardRedemption[];
 }
 
 function formatDateTime(iso: string): string {
@@ -37,11 +47,26 @@ function formatDateTime(iso: string): string {
   }
 }
 
-export function ClientPortal({ user, cards, services }: ClientPortalProps) {
+export function ClientPortal({
+  user,
+  cards,
+  services,
+  settings,
+  rewardItems,
+  initialRedemptions,
+}: ClientPortalProps) {
   const [selectedCardId, setSelectedCardId] = useState<string>(
     cards[0]?.id ?? '',
   );
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [currentPoints, setCurrentPoints] = useState<number>(user.rewardPoints);
+  const [myRedemptions, setMyRedemptions] =
+    useState<RewardRedemption[]>(initialRedemptions);
+  const [redeemingId, setRedeemingId] = useState<string | null>(null);
+  const [rewardFeedback, setRewardFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   const selectedCard =
     cards.find((c) => c.id === selectedCardId) ?? cards[0] ?? null;
@@ -51,26 +76,69 @@ export function ClientPortal({ user, cards, services }: ClientPortalProps) {
     0,
   );
 
-  const currentTier =
-    [...BRAND_CONFIG.rewardTiers]
-      .reverse()
-      .find((t) => user.rewardPoints >= t.minPoints) ??
-    BRAND_CONFIG.rewardTiers[0];
-
-  const nextTier = BRAND_CONFIG.rewardTiers.find(
-    (t) => t.minPoints > user.rewardPoints,
+  const sortedTiers = [...settings.rewardTiers].sort(
+    (a, b) => a.minPoints - b.minPoints,
   );
+
+  const currentTier =
+    [...sortedTiers].reverse().find((t) => currentPoints >= t.minPoints) ??
+    sortedTiers[0] ?? {
+      name: 'Nivel Inicial',
+      minPoints: 0,
+      perk: 'Acumulación de puntos en cada visita',
+    };
+
+  const nextTier = sortedTiers.find((t) => t.minPoints > currentPoints);
 
   const progressPct = nextTier
     ? Math.min(
         100,
         Math.round(
-          ((user.rewardPoints - currentTier.minPoints) /
-            (nextTier.minPoints - currentTier.minPoints)) *
+          ((currentPoints - currentTier.minPoints) /
+            Math.max(1, nextTier.minPoints - currentTier.minPoints)) *
             100,
         ),
       )
     : 100;
+
+  async function handleRedeemReward(item: RewardItem) {
+    setRewardFeedback(null);
+    setRedeemingId(item.id);
+    try {
+      const res = await fetch(`/api/rewards/${item.id}/redeem`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = (await res.json()) as {
+        redemption?: RewardRedemption;
+        remainingPoints?: number;
+        error?: string;
+      };
+      if (!res.ok || !data.redemption) {
+        setRewardFeedback({
+          type: 'error',
+          text: data.error ?? 'No se pudo realizar el canje.',
+        });
+      } else {
+        setCurrentPoints(
+          data.remainingPoints ?? Math.max(0, currentPoints - item.pointsCost),
+        );
+        setMyRedemptions((prev) => [data.redemption!, ...prev]);
+        setRewardFeedback({
+          type: 'success',
+          text: `¡Canje exitoso! Presenta el vale ${data.redemption.voucherCode} en recepción.`,
+        });
+      }
+    } catch {
+      setRewardFeedback({
+        type: 'error',
+        text: 'Error de conexión al canjear el premio.',
+      });
+    } finally {
+      setRedeemingId(null);
+    }
+  }
 
   return (
     <main className="obsidian-atelier mx-auto max-w-6xl space-y-12 px-4 pb-24 pt-8 sm:px-6">
@@ -115,7 +183,7 @@ export function ClientPortal({ user, cards, services }: ClientPortalProps) {
               Club Ceci
             </span>
             <span className="font-serif-display text-3xl font-normal text-[#e7ca92]">
-              {user.rewardPoints} pts
+              {currentPoints} pts
             </span>
           </div>
         </div>
@@ -199,7 +267,7 @@ export function ClientPortal({ user, cards, services }: ClientPortalProps) {
                   </h3>
                 </div>
                 <span className="rounded-sm border border-[#d0ae72]/40 bg-[#0b0a09] px-3 py-1 text-xs font-semibold text-[#e7ca92]">
-                  {user.rewardPoints} pts
+                  {currentPoints} pts
                 </span>
               </div>
 
@@ -214,7 +282,7 @@ export function ClientPortal({ user, cards, services }: ClientPortalProps) {
                 </div>
                 <p className="mt-2 text-[11px] text-[#a89e90]">
                   {nextTier
-                    ? `Te faltan ${nextTier.minPoints - user.rewardPoints} puntos para alcanzar ${nextTier.name}.`
+                    ? `Te faltan ${nextTier.minPoints - currentPoints} puntos para alcanzar ${nextTier.name}.`
                     : 'Has alcanzado el nivel máximo del club.'}
                 </p>
               </div>
@@ -306,6 +374,120 @@ export function ClientPortal({ user, cards, services }: ClientPortalProps) {
           </div>
         </section>
       )}
+
+      {/* Tienda de Puntos */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#d0ae72]">
+              Club Ceci · Recompensas
+            </span>
+            <h2 className="font-serif-display text-3xl font-normal text-[#f5efe6]">
+              Tienda de puntos
+            </h2>
+          </div>
+          <span className="rounded-sm border border-[#d0ae72]/35 bg-[#141210] px-4 py-1.5 text-xs font-semibold text-[#e7ca92]">
+            Tienes {currentPoints} puntos disponibles
+          </span>
+        </div>
+
+        {rewardFeedback && (
+          <div
+            className={`rounded-sm border px-4 py-3 text-xs font-medium ${
+              rewardFeedback.type === 'success'
+                ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'
+                : 'border-rose-500/40 bg-rose-950/40 text-rose-200'
+            }`}
+          >
+            {rewardFeedback.text}
+          </div>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {rewardItems.map((item) => {
+            const canAfford = currentPoints >= item.pointsCost;
+            return (
+              <div
+                key={item.id}
+                className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-5"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e7ca92]">
+                      {item.pointsCost} pts
+                    </span>
+                    {item.category && (
+                      <span className="text-[10px] text-[#a89e90]">
+                        {item.category}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-serif-display mt-3 text-xl font-normal text-[#f5efe6]">
+                    {item.name}
+                  </h3>
+                  {item.description && (
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#a89e90]">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!canAfford || redeemingId === item.id}
+                  onClick={() => void handleRedeemReward(item)}
+                  className="mt-4 w-full rounded-sm border border-[#d0ae72] bg-[#d0ae72] py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0b0a09] transition-colors hover:bg-[#e7ca92] disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-[#0b0a09] disabled:text-[#a89e90]/60"
+                >
+                  {redeemingId === item.id
+                    ? 'Canjeando...'
+                    : canAfford
+                      ? `Canjear (${item.pointsCost} pts)`
+                      : `Faltan ${item.pointsCost - currentPoints} pts`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {myRedemptions.length > 0 && (
+          <div className="rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-5">
+            <h3 className="font-serif-display mb-3 text-xl font-normal text-[#f5efe6]">
+              Mis vales canjeados
+            </h3>
+            <div className="divide-y divide-white/10">
+              {myRedemptions.map((red) => (
+                <div
+                  key={red.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+                >
+                  <div>
+                    <span className="font-medium text-[#f5efe6]">
+                      {red.rewardName}
+                    </span>
+                    <span className="ml-2 font-mono text-[#e7ca92]">
+                      {red.voucherCode}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-[#a89e90]">-{red.pointsSpent} pts</span>
+                    <span
+                      className={`rounded-sm border px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                        red.status === 'DELIVERED'
+                          ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                          : 'border-amber-500/40 bg-amber-950/40 text-amber-200'
+                      }`}
+                    >
+                      {red.status === 'DELIVERED'
+                        ? 'Entregado'
+                        : 'Presentar en recepción'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Available Services for Redemption */}
       <section className="space-y-4">

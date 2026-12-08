@@ -137,3 +137,59 @@ export interface DashboardStats {
   pendingInvitesCount: number;
   recentTransactions: RecentTransactionRow[];
 }
+
+export interface RewardTier {
+  name: string;
+  minPoints: number;
+  perk: string;
+}
+
+export interface AppSettings {
+  pointsPerBs: number;
+  whatsapp: string;
+  address: string;
+  rewardTiers: RewardTier[];
+}
+
+export interface GiftCardPackRecord {
+  id: string;
+  tierName: string;
+  faceValue: number;
+  salePrice: number;
+  theme: CardTheme;
+  allowedCategory: string | null;
+  badge: string;
+  description: string;
+  sortOrder: number;
+  active: boolean;
+}
+
+export type RewardItemType = 'SERVICE' | 'CREDIT' | 'PERK';
+
+export interface RewardItem {
+  id: string;
+  name: string;
+  description: string | null;
+  pointsCost: number;
+  rewardType: RewardItemType;
+  creditValue: number;
+  category: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
+export type RewardRedemptionStatus = 'PENDING' | 'DELIVERED';
+
+export interface RewardRedemption {
+  id: string;
+  userId: string;
+  userName?: string;
+  username?: string;
+  rewardItemId: string;
+  rewardName: string;
+  pointsSpent: number;
+  voucherCode: string;
+  status: RewardRedemptionStatus;
+  notes: string | null;
+  createdAt: string;
+}

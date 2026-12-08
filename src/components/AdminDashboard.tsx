@@ -11,29 +11,37 @@ import {
   Gift,
   LayoutDashboard,
   Link2,
+  Pencil,
   Plus,
   PlusCircle,
   QrCode,
   RefreshCw,
   Scissors,
   Search,
+  Settings,
   Sparkles,
+  Trash2,
   UserPlus,
   Users,
   Wallet,
   X,
 } from 'lucide-react';
 import {
-  ALL_GIFT_CARD_PACKS,
   BRAND_CONFIG,
   getAllowedCategoryForTheme,
 } from '@/config/brand';
 import { calculateDiscountPercent, formatCurrency } from '@/domain/card-utils';
 import type {
+  AppSettings,
   CardTheme,
   DashboardStats,
   GiftCardDetails,
+  GiftCardPackRecord,
   GiftInvite,
+  RewardItem,
+  RewardItemType,
+  RewardRedemption,
+  RewardTier,
   SalonService,
   User,
 } from '@/domain/types';
@@ -51,9 +59,19 @@ interface AdminDashboardProps {
   initialClients: ClientSummary[];
   initialServices: SalonService[];
   initialInvites: GiftInvite[];
+  initialPacks: GiftCardPackRecord[];
+  initialRewardItems: RewardItem[];
+  initialRedemptions: RewardRedemption[];
+  initialSettings: AppSettings;
 }
 
-type AdminTab = 'resumen' | 'cobrar' | 'emitir' | 'tarjetas' | 'servicios';
+type AdminTab =
+  | 'resumen'
+  | 'cobrar'
+  | 'emitir'
+  | 'tarjetas'
+  | 'servicios'
+  | 'configurar';
 
 function formatDate(iso: string): string {
   try {
@@ -79,6 +97,10 @@ export function AdminDashboard({
   initialClients,
   initialServices,
   initialInvites,
+  initialPacks,
+  initialRewardItems,
+  initialRedemptions,
+  initialSettings,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('resumen');
   const [stats, setStats] = useState<DashboardStats>(initialStats);
@@ -86,6 +108,12 @@ export function AdminDashboard({
   const [clients, setClients] = useState<ClientSummary[]>(initialClients);
   const [services, setServices] = useState<SalonService[]>(initialServices);
   const [invites, setInvites] = useState<GiftInvite[]>(initialInvites);
+  const [packs, setPacks] = useState<GiftCardPackRecord[]>(initialPacks);
+  const [rewardItems, setRewardItems] =
+    useState<RewardItem[]>(initialRewardItems);
+  const [redemptions, setRedemptions] =
+    useState<RewardRedemption[]>(initialRedemptions);
+  const [settings, setSettings] = useState<AppSettings>(initialSettings);
 
   // Redeem / Cash register state
   const [lookupLoading, setLookupLoading] = useState(false);
@@ -146,6 +174,7 @@ export function AdminDashboard({
   const [topupError, setTopupError] = useState<string | null>(null);
 
   // Services tab state
+  const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
   const [svcName, setSvcName] = useState('');
   const [svcCategory, setSvcCategory] = useState('Fisioterapia Estética');
   const [svcSubcategory, setSvcSubcategory] = useState('');
@@ -155,14 +184,59 @@ export function AdminDashboard({
   const [svcLoading, setSvcLoading] = useState(false);
   const [svcError, setSvcError] = useState<string | null>(null);
 
+  // Configurar tab state
+  const [configSubTab, setConfigSubTab] = useState<'packs' | 'rewards' | 'club'>(
+    'packs',
+  );
+  const [editingPackId, setEditingPackId] = useState<string | null>(null);
+  const [packTierName, setPackTierName] = useState('');
+  const [packFaceValue, setPackFaceValue] = useState('300');
+  const [packSalePrice, setPackSalePrice] = useState('255');
+  const [packTheme, setPackTheme] = useState<CardTheme>('obsidian-gold');
+  const [packBadge, setPackBadge] = useState('');
+  const [packDesc, setPackDesc] = useState('');
+  const [packLoading, setPackLoading] = useState(false);
+  const [packFeedback, setPackFeedback] = useState<string | null>(null);
+
+  const [editingRewardId, setEditingRewardId] = useState<string | null>(null);
+  const [rewName, setRewName] = useState('');
+  const [rewDesc, setRewDesc] = useState('');
+  const [rewPointsCost, setRewPointsCost] = useState('100');
+  const [rewType, setRewType] = useState<RewardItemType>('SERVICE');
+  const [rewCreditValue, setRewCreditValue] = useState('0');
+  const [rewCategory, setRewCategory] = useState('');
+  const [rewLoading, setRewLoading] = useState(false);
+  const [rewFeedback, setRewFeedback] = useState<string | null>(null);
+
+  const [bsPerPointInput, setBsPerPointInput] = useState(
+    String(
+      initialSettings.pointsPerBs > 0
+        ? Math.round((1 / initialSettings.pointsPerBs) * 100) / 100
+        : 10,
+    ),
+  );
+  const [whatsappInput, setWhatsappInput] = useState(initialSettings.whatsapp);
+  const [addressInput, setAddressInput] = useState(initialSettings.address);
+  const [tiersDraft, setTiersDraft] = useState<RewardTier[]>(
+    initialSettings.rewardTiers,
+  );
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsFeedback, setSettingsFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
   async function refreshAllData() {
-    const [dashRes, cardsRes, clientsRes, svcRes, invRes] = await Promise.all([
-      fetch('/api/dashboard'),
-      fetch('/api/gift-cards'),
-      fetch('/api/clients'),
-      fetch('/api/services'),
-      fetch('/api/gift-invites'),
-    ]);
+    const [dashRes, cardsRes, clientsRes, svcRes, invRes, setRes, rewRes] =
+      await Promise.all([
+        fetch('/api/dashboard'),
+        fetch('/api/gift-cards'),
+        fetch('/api/clients'),
+        fetch('/api/services'),
+        fetch('/api/gift-invites'),
+        fetch('/api/settings'),
+        fetch('/api/rewards'),
+      ]);
 
     if (dashRes.ok) {
       const d = (await dashRes.json()) as { stats: DashboardStats };
@@ -183,6 +257,22 @@ export function AdminDashboard({
     if (invRes.ok) {
       const inv = (await invRes.json()) as { invites: GiftInvite[] };
       setInvites(inv.invites);
+    }
+    if (setRes.ok) {
+      const st = (await setRes.json()) as {
+        settings: AppSettings;
+        packs: GiftCardPackRecord[];
+      };
+      setSettings(st.settings);
+      setPacks(st.packs);
+    }
+    if (rewRes.ok) {
+      const rw = (await rewRes.json()) as {
+        rewardItems: RewardItem[];
+        redemptions: RewardRedemption[];
+      };
+      setRewardItems(rw.rewardItems);
+      setRedemptions(rw.redemptions);
     }
   }
 
@@ -274,7 +364,7 @@ export function AdminDashboard({
   }
 
   function applyPackPreset(packId: string) {
-    const pack = ALL_GIFT_CARD_PACKS.find((p) => p.id === packId);
+    const pack = packs.find((p) => p.id === packId);
     if (!pack) return;
     setIssueTierName(pack.tierName);
     setIssueFaceValue(String(pack.faceValue));
@@ -516,13 +606,38 @@ export function AdminDashboard({
     }
   }
 
-  async function handleCreateService(e: React.FormEvent) {
+  function resetServiceForm() {
+    setEditingServiceId(null);
+    setSvcName('');
+    setSvcSubcategory('');
+    setSvcDuration('60');
+    setSvcPrice('');
+    setSvcDesc('');
+    setSvcError(null);
+  }
+
+  function startEditService(svc: SalonService) {
+    setEditingServiceId(svc.id);
+    setSvcName(svc.name);
+    setSvcCategory(svc.category);
+    setSvcSubcategory(svc.subcategory ?? '');
+    setSvcDuration(String(svc.durationMinutes));
+    setSvcPrice(String(svc.price));
+    setSvcDesc(svc.description ?? '');
+    setSvcError(null);
+  }
+
+  async function handleSaveService(e: React.FormEvent) {
     e.preventDefault();
     setSvcError(null);
     setSvcLoading(true);
     try {
-      const res = await fetch('/api/services', {
-        method: 'POST',
+      const url = editingServiceId
+        ? `/api/services/${editingServiceId}`
+        : '/api/services';
+      const method = editingServiceId ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: svcName,
@@ -535,18 +650,219 @@ export function AdminDashboard({
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setSvcError(data.error ?? 'No se pudo crear el servicio.');
+        setSvcError(data.error ?? 'No se pudo guardar el servicio.');
       } else {
-        setSvcName('');
-        setSvcSubcategory('');
-        setSvcPrice('');
-        setSvcDesc('');
+        resetServiceForm();
         await refreshAllData();
       }
     } catch {
-      setSvcError('Error de conexión al crear el servicio.');
+      setSvcError('Error de conexión al guardar el servicio.');
     } finally {
       setSvcLoading(false);
+    }
+  }
+
+  async function handleDeleteService(id: string) {
+    setSvcError(null);
+    const res = await fetch(`/api/services/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      if (editingServiceId === id) resetServiceForm();
+      await refreshAllData();
+    }
+  }
+
+  function resetPackForm() {
+    setEditingPackId(null);
+    setPackTierName('');
+    setPackFaceValue('300');
+    setPackSalePrice('255');
+    setPackTheme('obsidian-gold');
+    setPackBadge('');
+    setPackDesc('');
+    setPackFeedback(null);
+  }
+
+  function startEditPack(pack: GiftCardPackRecord) {
+    setEditingPackId(pack.id);
+    setPackTierName(pack.tierName);
+    setPackFaceValue(String(pack.faceValue));
+    setPackSalePrice(String(pack.salePrice));
+    setPackTheme(pack.theme);
+    setPackBadge(pack.badge);
+    setPackDesc(pack.description);
+    setPackFeedback(null);
+  }
+
+  async function handleSavePack(e: React.FormEvent) {
+    e.preventDefault();
+    setPackFeedback(null);
+    setPackLoading(true);
+    try {
+      const url = editingPackId ? `/api/packs/${editingPackId}` : '/api/packs';
+      const method = editingPackId ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tierName: packTierName,
+          faceValue: Number(packFaceValue),
+          salePrice: Number(packSalePrice),
+          theme: packTheme,
+          badge: packBadge,
+          description: packDesc,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setPackFeedback(data.error ?? 'No se pudo guardar el pack.');
+      } else {
+        resetPackForm();
+        setPackFeedback('Pack guardado correctamente.');
+        await refreshAllData();
+      }
+    } catch {
+      setPackFeedback('Error de conexión al guardar el pack.');
+    } finally {
+      setPackLoading(false);
+    }
+  }
+
+  async function handleDeletePack(id: string) {
+    const res = await fetch(`/api/packs/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      if (editingPackId === id) resetPackForm();
+      await refreshAllData();
+    }
+  }
+
+  function resetRewardForm() {
+    setEditingRewardId(null);
+    setRewName('');
+    setRewDesc('');
+    setRewPointsCost('100');
+    setRewType('SERVICE');
+    setRewCreditValue('0');
+    setRewCategory('');
+    setRewFeedback(null);
+  }
+
+  function startEditReward(item: RewardItem) {
+    setEditingRewardId(item.id);
+    setRewName(item.name);
+    setRewDesc(item.description ?? '');
+    setRewPointsCost(String(item.pointsCost));
+    setRewType(item.rewardType);
+    setRewCreditValue(String(item.creditValue));
+    setRewCategory(item.category ?? '');
+    setRewFeedback(null);
+  }
+
+  async function handleSaveReward(e: React.FormEvent) {
+    e.preventDefault();
+    setRewFeedback(null);
+    setRewLoading(true);
+    try {
+      const url = editingRewardId
+        ? `/api/rewards/${editingRewardId}`
+        : '/api/rewards';
+      const method = editingRewardId ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: rewName,
+          description: rewDesc || null,
+          pointsCost: Number(rewPointsCost),
+          rewardType: rewType,
+          creditValue: Number(rewCreditValue),
+          category: rewCategory.trim() || null,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setRewFeedback(data.error ?? 'No se pudo guardar el premio.');
+      } else {
+        resetRewardForm();
+        setRewFeedback('Premio guardado en la Tienda de Puntos.');
+        await refreshAllData();
+      }
+    } catch {
+      setRewFeedback('Error de conexión al guardar el premio.');
+    } finally {
+      setRewLoading(false);
+    }
+  }
+
+  async function handleDeleteReward(id: string) {
+    const res = await fetch(`/api/rewards/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      if (editingRewardId === id) resetRewardForm();
+      await refreshAllData();
+    }
+  }
+
+  async function handleToggleRedemption(
+    id: string,
+    nextStatus: 'PENDING' | 'DELIVERED',
+  ) {
+    const res = await fetch(`/api/rewards/redemptions/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    if (res.ok) {
+      await refreshAllData();
+    }
+  }
+
+  async function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSettingsFeedback(null);
+    const bs = Number(bsPerPointInput);
+    if (!Number.isFinite(bs) || bs <= 0) {
+      setSettingsFeedback({
+        type: 'error',
+        text: 'El monto en Bs por cada punto debe ser mayor a 0.',
+      });
+      return;
+    }
+
+    setSettingsSaving(true);
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pointsPerBs: 1 / bs,
+          whatsapp: whatsappInput,
+          address: addressInput,
+          rewardTiers: tiersDraft,
+        }),
+      });
+      const data = (await res.json()) as {
+        settings?: AppSettings;
+        error?: string;
+      };
+      if (!res.ok || !data.settings) {
+        setSettingsFeedback({
+          type: 'error',
+          text: data.error ?? 'No se pudo guardar la configuración.',
+        });
+      } else {
+        setSettings(data.settings);
+        setTiersDraft(data.settings.rewardTiers);
+        setSettingsFeedback({
+          type: 'success',
+          text: 'Configuración del Club y Estudio actualizada.',
+        });
+      }
+    } catch {
+      setSettingsFeedback({
+        type: 'error',
+        text: 'Error de conexión al guardar la configuración.',
+      });
+    } finally {
+      setSettingsSaving(false);
     }
   }
 
@@ -587,6 +903,11 @@ export function AdminDashboard({
       id: 'servicios',
       label: 'Servicios',
       icon: <Scissors className="h-3.5 w-3.5" />,
+    },
+    {
+      id: 'configurar',
+      label: 'Configurar',
+      icon: <Settings className="h-3.5 w-3.5" />,
     },
   ];
 
@@ -1188,55 +1509,59 @@ export function AdminDashboard({
               <div className="mt-3 space-y-2.5">
                 <div>
                   <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
-                    Generales (todos los servicios · 4%–7% dto.)
+                    Generales (todos los servicios)
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {BRAND_CONFIG.packs.map((pack) => (
-                      <button
-                        key={pack.id}
-                        type="button"
-                        onClick={() => applyPackPreset(pack.id)}
-                        className={`rounded-sm border px-3 py-1.5 text-left text-xs transition-colors ${
-                          Number(issueFaceValue) === pack.faceValue &&
-                          Number(issueSalePrice) === pack.salePrice &&
-                          issueTheme === pack.theme
-                            ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
-                            : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#f5efe6] hover:border-[#d0ae72]'
-                        }`}
-                      >
-                        <span className="block font-semibold">{pack.tierName}</span>
-                        <span className="opacity-85">
-                          Saldo {pack.faceValue} Bs · Cobra {pack.salePrice} Bs
-                        </span>
-                      </button>
-                    ))}
+                    {packs
+                      .filter((p) => p.active && !p.allowedCategory)
+                      .map((pack) => (
+                        <button
+                          key={pack.id}
+                          type="button"
+                          onClick={() => applyPackPreset(pack.id)}
+                          className={`rounded-sm border px-3 py-1.5 text-left text-xs transition-colors ${
+                            Number(issueFaceValue) === pack.faceValue &&
+                            Number(issueSalePrice) === pack.salePrice &&
+                            issueTheme === pack.theme
+                              ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                              : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#f5efe6] hover:border-[#d0ae72]'
+                          }`}
+                        >
+                          <span className="block font-semibold">{pack.tierName}</span>
+                          <span className="opacity-85">
+                            Saldo {pack.faceValue} Bs · Cobra {pack.salePrice} Bs
+                          </span>
+                        </button>
+                      ))}
                   </div>
                 </div>
 
                 <div>
                   <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d0ae72]">
-                    Por servicio (uso exclusivo · 13%–15% dto.)
+                    Por servicio (uso exclusivo · mayor descuento)
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {BRAND_CONFIG.servicePacks.map((pack) => (
-                      <button
-                        key={pack.id}
-                        type="button"
-                        onClick={() => applyPackPreset(pack.id)}
-                        className={`rounded-sm border px-3 py-1.5 text-left text-xs transition-colors ${
-                          Number(issueFaceValue) === pack.faceValue &&
-                          Number(issueSalePrice) === pack.salePrice &&
-                          issueTheme === pack.theme
-                            ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
-                            : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#f5efe6] hover:border-[#d0ae72]'
-                        }`}
-                      >
-                        <span className="block font-semibold">{pack.tierName}</span>
-                        <span className="opacity-85">
-                          Saldo {pack.faceValue} Bs · Cobra {pack.salePrice} Bs
-                        </span>
-                      </button>
-                    ))}
+                    {packs
+                      .filter((p) => p.active && Boolean(p.allowedCategory))
+                      .map((pack) => (
+                        <button
+                          key={pack.id}
+                          type="button"
+                          onClick={() => applyPackPreset(pack.id)}
+                          className={`rounded-sm border px-3 py-1.5 text-left text-xs transition-colors ${
+                            Number(issueFaceValue) === pack.faceValue &&
+                            Number(issueSalePrice) === pack.salePrice &&
+                            issueTheme === pack.theme
+                              ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                              : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#f5efe6] hover:border-[#d0ae72]'
+                          }`}
+                        >
+                          <span className="block font-semibold">{pack.tierName}</span>
+                          <span className="opacity-85">
+                            Saldo {pack.faceValue} Bs · Cobra {pack.salePrice} Bs
+                          </span>
+                        </button>
+                      ))}
                   </div>
                 </div>
               </div>
@@ -1835,12 +2160,23 @@ export function AdminDashboard({
       {activeTab === 'servicios' && (
         <div className="grid gap-6 lg:grid-cols-12">
           <form
-            onSubmit={handleCreateService}
+            onSubmit={handleSaveService}
             className="space-y-4 rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-5 lg:col-span-4"
           >
-            <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6]">
-              Agregar servicio
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6]">
+                {editingServiceId ? 'Editar servicio' : 'Agregar servicio'}
+              </h3>
+              {editingServiceId && (
+                <button
+                  type="button"
+                  onClick={resetServiceForm}
+                  className="text-[11px] font-medium text-[#d0ae72] hover:underline"
+                >
+                  Cancelar
+                </button>
+              )}
+            </div>
 
             {svcError && (
               <div className="rounded-sm border border-rose-500/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-200">
@@ -1867,15 +2203,19 @@ export function AdminDashboard({
                 <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
                   Categoría
                 </label>
-                <select
+                <input
+                  type="text"
+                  list="studio-categories"
+                  required
                   value={svcCategory}
                   onChange={(e) => setSvcCategory(e.target.value)}
                   className={inputClass}
-                >
-                  <option value="Fisioterapia Estética">Fisioterapia Estética</option>
-                  <option value="Uñas">Uñas</option>
-                  <option value="Peluquería">Peluquería</option>
-                </select>
+                />
+                <datalist id="studio-categories">
+                  <option value="Fisioterapia Estética" />
+                  <option value="Uñas" />
+                  <option value="Peluquería" />
+                </datalist>
               </div>
               <div>
                 <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
@@ -1883,7 +2223,7 @@ export function AdminDashboard({
                 </label>
                 <input
                   type="number"
-                  min="10"
+                  min="5"
                   required
                   value={svcDuration}
                   onChange={(e) => setSvcDuration(e.target.value)}
@@ -1938,7 +2278,11 @@ export function AdminDashboard({
               disabled={svcLoading}
               className="w-full rounded-sm border border-[#d0ae72] bg-[#d0ae72] py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b0a09] hover:bg-[#e7ca92]"
             >
-              {svcLoading ? 'Guardando...' : 'Guardar servicio'}
+              {svcLoading
+                ? 'Guardando...'
+                : editingServiceId
+                  ? 'Actualizar servicio'
+                  : 'Guardar servicio'}
             </button>
           </form>
 
@@ -1949,10 +2293,30 @@ export function AdminDashboard({
                 className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-4"
               >
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
-                    {svc.category}
-                    {svc.subcategory ? ` · ${svc.subcategory}` : ''}
-                  </span>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
+                      {svc.category}
+                      {svc.subcategory ? ` · ${svc.subcategory}` : ''}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        title="Editar servicio"
+                        onClick={() => startEditService(svc)}
+                        className="rounded-sm p-1 text-[#a89e90] hover:bg-white/5 hover:text-[#e7ca92]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Desactivar servicio"
+                        onClick={() => void handleDeleteService(svc.id)}
+                        className="rounded-sm p-1 text-[#a89e90] hover:bg-rose-950/50 hover:text-rose-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
                   <h4 className="font-serif-display mt-1.5 text-xl font-normal text-[#f5efe6]">
                     {svc.name}
                   </h4>
@@ -1971,6 +2335,646 @@ export function AdminDashboard({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* TAB 6: CONFIGURAR TODO */}
+      {activeTab === 'configurar' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setConfigSubTab('packs')}
+              className={`rounded-sm border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                configSubTab === 'packs'
+                  ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                  : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60'
+              }`}
+            >
+              Packs &amp; Precios ({packs.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfigSubTab('rewards')}
+              className={`rounded-sm border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                configSubTab === 'rewards'
+                  ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                  : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60'
+              }`}
+            >
+              Tienda de Puntos ({rewardItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfigSubTab('club')}
+              className={`rounded-sm border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                configSubTab === 'club'
+                  ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                  : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60'
+              }`}
+            >
+              Club &amp; Estudio
+            </button>
+          </div>
+
+          {configSubTab === 'packs' && (
+            <div className="grid gap-6 lg:grid-cols-12">
+              <form
+                onSubmit={handleSavePack}
+                className="space-y-4 rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-5 lg:col-span-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6]">
+                    {editingPackId ? 'Editar pack' : 'Nuevo pack'}
+                  </h3>
+                  {editingPackId && (
+                    <button
+                      type="button"
+                      onClick={resetPackForm}
+                      className="text-[11px] text-[#d0ae72] hover:underline"
+                    >
+                      Cancelar
+                    </button>
+                  )}
+                </div>
+
+                {packFeedback && (
+                  <div className="rounded-sm border border-[#d0ae72]/40 bg-[#0b0a09] px-3 py-2 text-xs text-[#e7ca92]">
+                    {packFeedback}
+                  </div>
+                )}
+
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Nombre del pack
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={packTierName}
+                    onChange={(e) => setPackTierName(e.target.value)}
+                    placeholder="Ej. Pase Fisioterapia Estética"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Saldo en servicios (Bs)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      required
+                      value={packFaceValue}
+                      onChange={(e) => setPackFaceValue(e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Precio venta (Bs)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      required
+                      value={packSalePrice}
+                      onChange={(e) => setPackSalePrice(e.target.value)}
+                      className={`${inputClass} font-bold text-[#e7ca92]`}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Estilo &amp; alcance
+                  </label>
+                  <select
+                    value={packTheme}
+                    onChange={(e) => setPackTheme(e.target.value as CardTheme)}
+                    className={inputClass}
+                  >
+                    {BRAND_CONFIG.themes.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label} ({t.allowedCategory ? `Solo ${t.allowedCategory}` : 'General'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Etiqueta / Badge
+                  </label>
+                  <input
+                    type="text"
+                    value={packBadge}
+                    onChange={(e) => setPackBadge(e.target.value)}
+                    placeholder="Ej. Ahorra 60 Bs · Solo Fisioterapia"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Descripción
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={packDesc}
+                    onChange={(e) => setPackDesc(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={packLoading}
+                  className="w-full rounded-sm border border-[#d0ae72] bg-[#d0ae72] py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b0a09] hover:bg-[#e7ca92]"
+                >
+                  {packLoading
+                    ? 'Guardando...'
+                    : editingPackId
+                      ? 'Actualizar pack'
+                      : 'Crear pack'}
+                </button>
+              </form>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+                {packs.map((pack) => {
+                  const dto = calculateDiscountPercent(
+                    pack.faceValue,
+                    pack.salePrice,
+                  );
+                  return (
+                    <div
+                      key={pack.id}
+                      className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-4"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#e7ca92]">
+                            {pack.allowedCategory
+                              ? `Solo ${pack.allowedCategory}`
+                              : 'General'}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => startEditPack(pack)}
+                              className="rounded-sm p-1 text-[#a89e90] hover:bg-white/5 hover:text-[#e7ca92]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeletePack(pack.id)}
+                              className="rounded-sm p-1 text-[#a89e90] hover:bg-rose-950/50 hover:text-rose-300"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                        <h4 className="font-serif-display mt-2 text-xl font-normal text-[#f5efe6]">
+                          {pack.tierName}
+                        </h4>
+                        <p className="mt-1 text-xs text-[#a89e90]">
+                          {pack.description}
+                        </p>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+                        <span className="text-emerald-400">{dto}% dto.</span>
+                        <span className="font-medium text-[#e7ca92]">
+                          Saldo {formatCurrency(pack.faceValue)} · Cobra{' '}
+                          {formatCurrency(pack.salePrice)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {configSubTab === 'rewards' && (
+            <div className="space-y-6">
+              <div className="grid gap-6 lg:grid-cols-12">
+                <form
+                  onSubmit={handleSaveReward}
+                  className="space-y-4 rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-5 lg:col-span-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6]">
+                      {editingRewardId ? 'Editar premio' : 'Nuevo premio'}
+                    </h3>
+                    {editingRewardId && (
+                      <button
+                        type="button"
+                        onClick={resetRewardForm}
+                        className="text-[11px] text-[#d0ae72] hover:underline"
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </div>
+
+                  {rewFeedback && (
+                    <div className="rounded-sm border border-[#d0ae72]/40 bg-[#0b0a09] px-3 py-2 text-xs text-[#e7ca92]">
+                      {rewFeedback}
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Nombre del premio
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={rewName}
+                      onChange={(e) => setRewName(e.target.value)}
+                      placeholder="Ej. Limpieza facial profunda"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                        Costo en puntos
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        value={rewPointsCost}
+                        onChange={(e) => setRewPointsCost(e.target.value)}
+                        className={`${inputClass} font-bold text-[#e7ca92]`}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                        Tipo
+                      </label>
+                      <select
+                        value={rewType}
+                        onChange={(e) =>
+                          setRewType(e.target.value as RewardItemType)
+                        }
+                        className={inputClass}
+                      >
+                        <option value="SERVICE">Servicio</option>
+                        <option value="CREDIT">Bono en Bs</option>
+                        <option value="PERK">Beneficio</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                        Valor bono (Bs)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={rewCreditValue}
+                        onChange={(e) => setRewCreditValue(e.target.value)}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                        Área (opcional)
+                      </label>
+                      <input
+                        type="text"
+                        list="studio-categories"
+                        value={rewCategory}
+                        onChange={(e) => setRewCategory(e.target.value)}
+                        placeholder="General"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Descripción
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={rewDesc}
+                      onChange={(e) => setRewDesc(e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={rewLoading}
+                    className="w-full rounded-sm border border-[#d0ae72] bg-[#d0ae72] py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b0a09] hover:bg-[#e7ca92]"
+                  >
+                    {rewLoading
+                      ? 'Guardando...'
+                      : editingRewardId
+                        ? 'Actualizar premio'
+                        : 'Agregar a la tienda'}
+                  </button>
+                </form>
+
+                <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+                  {rewardItems
+                    .filter((i) => i.active)
+                    .map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-4"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#e7ca92]">
+                              {item.pointsCost} pts
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => startEditReward(item)}
+                                className="rounded-sm p-1 text-[#a89e90] hover:bg-white/5 hover:text-[#e7ca92]"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteReward(item.id)}
+                                className="rounded-sm p-1 text-[#a89e90] hover:bg-rose-950/50 hover:text-rose-300"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                          <h4 className="font-serif-display mt-2 text-xl font-normal text-[#f5efe6]">
+                            {item.name}
+                          </h4>
+                          {item.description && (
+                            <p className="mt-1 text-xs text-[#a89e90]">
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+                        <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs text-[#a89e90]">
+                          <span>{item.rewardType}</span>
+                          <span>{item.category ?? 'General'}</span>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+
+              {/* Client Vouchers / Redemptions */}
+              <div className="rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-5">
+                <h3 className="font-serif-display mb-3 text-2xl font-normal text-[#f5efe6]">
+                  Vales canjeados por clientas ({redemptions.length})
+                </h3>
+                {redemptions.length === 0 ? (
+                  <p className="text-xs text-[#a89e90]">
+                    Aún no hay premios canjeados con puntos.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-white/10">
+                    {redemptions.map((red) => (
+                      <div
+                        key={red.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
+                      >
+                        <div>
+                          <span className="font-semibold text-[#f5efe6]">
+                            {red.userName ?? 'Clienta'}
+                          </span>
+                          {red.username && (
+                            <span className="ml-1.5 text-[#a89e90]">
+                              @{red.username}
+                            </span>
+                          )}
+                          <span className="mx-2 text-[#d0ae72]">·</span>
+                          <span className="text-[#f5efe6]">
+                            {red.rewardName}
+                          </span>
+                          <span className="ml-2 font-mono text-[#e7ca92]">
+                            {red.voucherCode}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-[#a89e90]">
+                            -{red.pointsSpent} pts
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleToggleRedemption(
+                                red.id,
+                                red.status === 'PENDING'
+                                  ? 'DELIVERED'
+                                  : 'PENDING',
+                              )
+                            }
+                            className={`rounded-sm border px-3 py-1 text-[10px] font-semibold uppercase ${
+                              red.status === 'DELIVERED'
+                                ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                                : 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                            }`}
+                          >
+                            {red.status === 'DELIVERED'
+                              ? 'Entregado'
+                              : 'Marcar entregado'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {configSubTab === 'club' && (
+            <form
+              onSubmit={handleSaveSettings}
+              className="space-y-6 rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-6"
+            >
+              <div>
+                <h3 className="font-serif-display text-2xl font-normal text-[#f5efe6]">
+                  Reglas del Club Ceci &amp; Datos del Estudio
+                </h3>
+                <p className="text-xs text-[#a89e90]">
+                  Controla cuántos Bolivianos equivalen a 1 punto, los niveles de
+                  fidelidad y la información de contacto pública.
+                </p>
+              </div>
+
+              {settingsFeedback && (
+                <div
+                  className={`rounded-sm border px-4 py-2.5 text-xs font-medium ${
+                    settingsFeedback.type === 'success'
+                      ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'
+                      : 'border-rose-500/40 bg-rose-950/40 text-rose-200'
+                  }`}
+                >
+                  {settingsFeedback.text}
+                </div>
+              )}
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Bs por cada 1 punto
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.5"
+                    required
+                    value={bsPerPointInput}
+                    onChange={(e) => setBsPerPointInput(e.target.value)}
+                    className={`${inputClass} font-bold text-[#e7ca92]`}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    WhatsApp del estudio
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={whatsappInput}
+                    onChange={(e) => setWhatsappInput(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Dirección pública
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={addressInput}
+                    onChange={(e) => setAddressInput(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t border-white/10 pt-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d0ae72]">
+                    Niveles del Club de Puntos
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTiersDraft((prev) => [
+                        ...prev,
+                        { name: 'Nuevo Nivel', minPoints: 500, perk: '' },
+                      ])
+                    }
+                    className="inline-flex items-center gap-1 rounded-sm border border-[#d0ae72]/40 px-3 py-1 text-[10px] font-semibold uppercase text-[#e7ca92] hover:bg-[#d0ae72]/15"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Agregar nivel
+                  </button>
+                </div>
+
+                <div className="space-y-2.5">
+                  {tiersDraft.map((tier, idx) => (
+                    <div
+                      key={idx}
+                      className="grid items-center gap-2.5 rounded-lg border border-white/10 bg-[#0b0a09]/60 p-3 sm:grid-cols-12"
+                    >
+                      <div className="sm:col-span-3">
+                        <input
+                          type="text"
+                          required
+                          value={tier.name}
+                          onChange={(e) =>
+                            setTiersDraft((prev) =>
+                              prev.map((t, i) =>
+                                i === idx ? { ...t, name: e.target.value } : t,
+                              ),
+                            )
+                          }
+                          placeholder="Nombre del nivel"
+                          className={inputClass}
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <input
+                          type="number"
+                          min="0"
+                          required
+                          value={tier.minPoints}
+                          onChange={(e) =>
+                            setTiersDraft((prev) =>
+                              prev.map((t, i) =>
+                                i === idx
+                                  ? { ...t, minPoints: Number(e.target.value) }
+                                  : t,
+                              ),
+                            )
+                          }
+                          placeholder="Puntos mín."
+                          className={inputClass}
+                        />
+                      </div>
+                      <div className="sm:col-span-6">
+                        <input
+                          type="text"
+                          value={tier.perk}
+                          onChange={(e) =>
+                            setTiersDraft((prev) =>
+                              prev.map((t, i) =>
+                                i === idx ? { ...t, perk: e.target.value } : t,
+                              ),
+                            )
+                          }
+                          placeholder="Beneficio del nivel"
+                          className={inputClass}
+                        />
+                      </div>
+                      <div className="flex justify-end sm:col-span-1">
+                        {tiersDraft.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTiersDraft((prev) =>
+                                prev.filter((_, i) => i !== idx),
+                              )
+                            }
+                            className="rounded-sm p-1.5 text-[#a89e90] hover:bg-rose-950/50 hover:text-rose-300"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={settingsSaving}
+                className="rounded-sm border border-[#d0ae72] bg-[#d0ae72] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b0a09] hover:bg-[#e7ca92]"
+              >
+                {settingsSaving ? 'Guardando...' : 'Guardar configuración'}
+              </button>
+            </form>
+          )}
         </div>
       )}
 

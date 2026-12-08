@@ -39,6 +39,13 @@ export function generateInviteToken(): string {
   return `REG-${randomTokenSegment(4)}-${randomTokenSegment(4)}`;
 }
 
+/**
+ * Generates a unique reward redemption voucher code: PREM-XXXX-XXXX.
+ */
+export function generateVoucherCode(): string {
+  return `PREM-${randomTokenSegment(4)}-${randomTokenSegment(4)}`;
+}
+
 export function normalizeLookupCode(code: string): string {
   return code.trim().toUpperCase().replace(/[\s-]+/g, '');
 }
@@ -56,9 +63,16 @@ export function calculateDiscountPercent(faceValue: number, salePrice: number): 
   return Math.round(((faceValue - salePrice) / faceValue) * 100);
 }
 
-export function calculateRewardPoints(amountInBs: number): number {
+export function calculateRewardPoints(
+  amountInBs: number,
+  pointsPerBs: number = BRAND_CONFIG.pointsPerBs,
+): number {
   if (!Number.isFinite(amountInBs) || amountInBs <= 0) return 0;
-  return Math.floor(amountInBs * BRAND_CONFIG.pointsPerBs);
+  const safeRate =
+    Number.isFinite(pointsPerBs) && pointsPerBs > 0
+      ? pointsPerBs
+      : BRAND_CONFIG.pointsPerBs;
+  return Math.floor(amountInBs * safeRate);
 }
 
 export function roundMoney(value: number): number {
