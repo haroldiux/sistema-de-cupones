@@ -29,6 +29,13 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
   const [selectedPackId, setSelectedPackId] = useState(BRAND_CONFIG.packs[1].id);
   const [selectedTheme, setSelectedTheme] = useState<CardTheme>('obsidian-gold');
   const [packTab, setPackTab] = useState<'general' | 'service'>('general');
+  const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('ALL');
+
+  const serviceCategories = Array.from(new Set(services.map((s) => s.category)));
+  const filteredServices =
+    serviceCategoryFilter === 'ALL'
+      ? services
+      : services.filter((s) => s.category === serviceCategoryFilter);
 
   const activePack =
     ALL_GIFT_CARD_PACKS.find((p) => p.id === selectedPackId) ??
@@ -536,10 +543,48 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
               <Sparkles className="h-3.5 w-3.5" />
               <span>1 punto cada 10 Bs</span>
             </div>
+            <div className="rounded-lg border border-[#d0ae72]/20 bg-[#141210] p-4 text-xs text-[#a89e90]">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
+                Reservas & Atención
+              </span>
+              <p className="mt-1 text-[#f5efe6]">
+                WhatsApp: {BRAND_CONFIG.whatsapp}
+              </p>
+              <p className="mt-0.5">{BRAND_CONFIG.address}</p>
+            </div>
           </div>
 
-          <div className="divide-y divide-[#d0ae72]/20 border-y border-[#d0ae72]/20 lg:col-span-8">
-            {services.map((svc) => (
+          <div className="lg:col-span-8">
+            <div className="mb-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setServiceCategoryFilter('ALL')}
+                className={`rounded-sm border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+                  serviceCategoryFilter === 'ALL'
+                    ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                    : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60 hover:text-[#f5efe6]'
+                }`}
+              >
+                Todos ({services.length})
+              </button>
+              {serviceCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setServiceCategoryFilter(cat)}
+                  className={`rounded-sm border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+                    serviceCategoryFilter === cat
+                      ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                      : 'border-[#d0ae72]/25 bg-[#141210] text-[#a89e90] hover:border-[#d0ae72]/60 hover:text-[#f5efe6]'
+                  }`}
+                >
+                  {cat} ({services.filter((s) => s.category === cat).length})
+                </button>
+              ))}
+            </div>
+
+            <div className="divide-y divide-[#d0ae72]/20 border-y border-[#d0ae72]/20">
+            {filteredServices.map((svc) => (
               <div
                 key={svc.id}
                 className="flex flex-col justify-between gap-3 py-5 transition-colors hover:bg-[#141210]/80 sm:flex-row sm:items-center sm:px-4"
@@ -571,6 +616,7 @@ export function StorefrontShowcase({ services, user }: StorefrontShowcaseProps) 
                 </div>
               </div>
             ))}
+            </div>
           </div>
         </div>
       </section>

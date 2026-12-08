@@ -7,6 +7,7 @@ export type CardTheme =
   | 'champagne-rose'
   | 'pearl-marble'
   | 'velvet-plum'
+  | 'fisio-bloom'
   | 'facial-lumiere'
   | 'spa-botanica'
   | 'unas-atelier'

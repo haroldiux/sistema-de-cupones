@@ -26,6 +26,8 @@ export const BRAND_CONFIG = {
   subtitle: 'Beauty Studio',
   fullName: 'Ceci Beauty Studio',
   tagline: 'Rituales de belleza, bienestar y tarjetas exclusivas con saldo preferencial.',
+  whatsapp: '779 09007',
+  address: 'Calle Falsuri entre Colombia y Heroínas · Ceci Chávez Beauty Studio',
   currency: 'Bs',
   pointsPerBs: 0.1, // 1 reward point per 10 Bs
   rewardTiers: [
@@ -67,24 +69,24 @@ export const BRAND_CONFIG = {
   ] satisfies GiftCardPack[],
   servicePacks: [
     {
-      id: 'pack-facial',
-      tierName: 'Pase Ritual Facial',
-      faceValue: 300,
-      salePrice: 255,
-      theme: 'facial-lumiere' as CardTheme,
-      allowedCategory: 'Facial',
-      badge: 'Ahorra 45 Bs · Solo Facial',
-      description: 'Exclusiva para tratamientos faciales: Limpieza Profunda o Hydrafacial Ceci.',
+      id: 'pack-fisio-esencial',
+      tierName: 'Pase Fisioterapia Estética',
+      faceValue: 400,
+      salePrice: 340,
+      theme: 'fisio-bloom' as CardTheme,
+      allowedCategory: 'Fisioterapia Estética',
+      badge: 'Ahorra 60 Bs · Solo Fisioterapia',
+      description: 'Exclusiva para Bloom Skin: faciales, corporales, electrocauterización y capilares.',
     },
     {
-      id: 'pack-spa',
-      tierName: 'Pase Spa & Masajes',
-      faceValue: 320,
-      salePrice: 275,
-      theme: 'spa-botanica' as CardTheme,
-      allowedCategory: 'Spa & Masajes',
-      badge: 'Ahorra 45 Bs · Solo Spa',
-      description: 'Exclusiva para sesiones de spa y masajes relajantes con piedras calientes.',
+      id: 'pack-fisio-intensivo',
+      tierName: 'Pase Fisioterapia Intensiva',
+      faceValue: 800,
+      salePrice: 680,
+      theme: 'fisio-bloom' as CardTheme,
+      allowedCategory: 'Fisioterapia Estética',
+      badge: '15% de beneficio · Ahorra 120 Bs',
+      description: 'Ideal para paquetes corporales (Reductivo, Ultrasonic, Bloom Body) o protocolos PDRN y Exosomas.',
     },
     {
       id: 'pack-unas',
@@ -94,27 +96,17 @@ export const BRAND_CONFIG = {
       theme: 'unas-atelier' as CardTheme,
       allowedCategory: 'Uñas',
       badge: 'Ahorra 30 Bs · Solo Uñas',
-      description: 'Exclusiva para Manicura Spa & Gelish y Pedicura Deluxe Aromaterapia.',
+      description: 'Exclusiva para servicios de manicura y pedicura del estudio.',
     },
     {
-      id: 'pack-cabello',
-      tierName: 'Pase Cabello Seda',
+      id: 'pack-peluqueria',
+      tierName: 'Pase Peluquería Seda',
       faceValue: 400,
       salePrice: 340,
       theme: 'cabello-soie' as CardTheme,
-      allowedCategory: 'Cabello',
-      badge: 'Ahorra 60 Bs · Solo Cabello',
-      description: 'Exclusiva para Hidratación Keratina Silk y Balayage & Matizado Ceci.',
-    },
-    {
-      id: 'pack-mirada',
-      tierName: 'Pase Cejas & Pestañas',
-      faceValue: 260,
-      salePrice: 225,
-      theme: 'mirada-noir' as CardTheme,
-      allowedCategory: 'Cejas & Pestañas',
-      badge: 'Ahorra 35 Bs · Solo Mirada',
-      description: 'Exclusiva para Lifting de Pestañas y Diseño de Cejas personalizado.',
+      allowedCategory: 'Peluquería',
+      badge: 'Ahorra 60 Bs · Solo Peluquería',
+      description: 'Exclusiva para tratamientos de peluquería, coloración e hidratación.',
     },
   ] satisfies GiftCardPack[],
   themes: [
@@ -155,22 +147,13 @@ export const BRAND_CONFIG = {
       swatchClass: 'from-rose-950 via-fuchsia-950 to-amber-600',
     },
     {
-      id: 'facial-lumiere',
-      label: 'Ritual Facial · Lumière',
-      serviceContext: 'Facial',
-      allowedCategory: 'Facial',
-      shortTag: 'Facial',
+      id: 'fisio-bloom',
+      label: 'Fisioterapia Estética · Bloom Skin',
+      serviceContext: 'Fisioterapia Estética',
+      allowedCategory: 'Fisioterapia Estética',
+      shortTag: 'Fisioterapia Estética',
       group: 'service',
-      swatchClass: 'from-[#faf6ef] via-[#ebd7b7] to-[#caa56c]',
-    },
-    {
-      id: 'spa-botanica',
-      label: 'Spa & Masajes · Esmeralda',
-      serviceContext: 'Spa & Masajes',
-      allowedCategory: 'Spa & Masajes',
-      shortTag: 'Spa & Masajes',
-      group: 'service',
-      swatchClass: 'from-[#0d241e] via-[#1c473b] to-[#c9a86b]',
+      swatchClass: 'from-[#fbf5f0] via-[#e9c8be] to-[#a96f63]',
     },
     {
       id: 'unas-atelier',
@@ -183,32 +166,36 @@ export const BRAND_CONFIG = {
     },
     {
       id: 'cabello-soie',
-      label: 'Cabello · Seda & Ámbar',
-      serviceContext: 'Cabello',
-      allowedCategory: 'Cabello',
-      shortTag: 'Cabello',
+      label: 'Peluquería · Seda & Ámbar',
+      serviceContext: 'Peluquería',
+      allowedCategory: 'Peluquería',
+      shortTag: 'Peluquería',
       group: 'service',
       swatchClass: 'from-[#24160d] via-[#5c3920] to-[#e5be7e]',
-    },
-    {
-      id: 'mirada-noir',
-      label: 'Cejas & Pestañas · Noir',
-      serviceContext: 'Cejas & Pestañas',
-      allowedCategory: 'Cejas & Pestañas',
-      shortTag: 'Cejas & Pestañas',
-      group: 'service',
-      swatchClass: 'from-[#0d111d] via-[#212b45] to-[#d9c49d]',
     },
   ] satisfies CardThemeMeta[],
 } as const;
 
-export const CARD_THEME_IDS: CardTheme[] = BRAND_CONFIG.themes.map((t) => t.id);
+export const CARD_THEME_IDS: CardTheme[] = [
+  ...BRAND_CONFIG.themes.map((t) => t.id),
+  'facial-lumiere',
+  'spa-botanica',
+  'mirada-noir',
+];
 
 export const ALL_GIFT_CARD_PACKS: GiftCardPack[] = [
   ...BRAND_CONFIG.packs,
   ...BRAND_CONFIG.servicePacks,
 ];
 
+const LEGACY_THEME_CATEGORIES: Partial<Record<CardTheme, string>> = {
+  'facial-lumiere': 'Fisioterapia Estética',
+  'spa-botanica': 'Fisioterapia Estética',
+  'mirada-noir': 'Fisioterapia Estética',
+};
+
 export function getAllowedCategoryForTheme(theme: CardTheme): string | null {
-  return BRAND_CONFIG.themes.find((t) => t.id === theme)?.allowedCategory ?? null;
+  const active = BRAND_CONFIG.themes.find((t) => t.id === theme);
+  if (active) return active.allowedCategory;
+  return LEGACY_THEME_CATEGORIES[theme] ?? null;
 }

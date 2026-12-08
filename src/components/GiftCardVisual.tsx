@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import {
   Droplets,
   Eye,
+  Flower2,
   Gem,
   Leaf,
   Maximize2,
@@ -44,7 +45,7 @@ interface ThemeStyle {
   chipBorder: string;
   accentText: string;
   editionLabel?: string;
-  editionIcon?: 'facial' | 'spa' | 'nails' | 'hair' | 'lashes';
+  editionIcon?: 'fisio' | 'facial' | 'spa' | 'nails' | 'hair' | 'lashes';
 }
 
 const THEME_STYLES: Record<CardTheme, ThemeStyle> = {
@@ -95,6 +96,20 @@ const THEME_STYLES: Record<CardTheme, ThemeStyle> = {
     badge: 'bg-white/10 text-[#f6d9b3] border border-[#e3b587]/40',
     chipBorder: 'border-[#e7c288]/60 bg-gradient-to-br from-[#f3d49b] to-[#b58744]',
     accentText: 'text-[#f1cfa0]',
+  },
+  'fisio-bloom': {
+    container:
+      'bg-gradient-to-br from-[#fdf8f5] via-[#f4e4dd] to-[#e6cbc1] border border-[#b57a6d]/50 shadow-[0_24px_48px_-14px_rgba(148,92,80,0.34)]',
+    innerBorder: 'border-[#b57a6d]/30',
+    motifColor: 'text-[#8e5245]',
+    glowClass: 'bg-white/60',
+    textPrimary: 'text-[#3c241e]',
+    textMuted: 'text-[#775148]/90',
+    badge: 'bg-white/65 text-[#64382f] border border-[#b57a6d]/45',
+    chipBorder: 'border-[#c48d80]/65 bg-gradient-to-br from-[#f8e6df] to-[#bf8578]',
+    accentText: 'text-[#9b5f52]',
+    editionLabel: 'Edición Fisioterapia Estética',
+    editionIcon: 'fisio',
   },
   'facial-lumiere': {
     container:
@@ -149,7 +164,7 @@ const THEME_STYLES: Record<CardTheme, ThemeStyle> = {
     badge: 'bg-[#efc986]/15 text-[#f6dab0] border border-[#dfb471]/40',
     chipBorder: 'border-[#efc986]/60 bg-gradient-to-br from-[#f4d7a0] to-[#aa7c3a]',
     accentText: 'text-[#efc986]',
-    editionLabel: 'Edición Cabello',
+    editionLabel: 'Edición Peluquería',
     editionIcon: 'hair',
   },
   'mirada-noir': {
@@ -176,6 +191,8 @@ function EditionIcon({
   className: string;
 }) {
   switch (icon) {
+    case 'fisio':
+      return <Flower2 className={className} />;
     case 'facial':
       return <Droplets className={className} />;
     case 'spa':
@@ -201,6 +218,33 @@ function ThemeWatermark({
   const baseClass = `pointer-events-none absolute -right-4 top-1/2 h-44 w-44 -translate-y-1/2 opacity-[0.14] ${colorClass}`;
 
   switch (theme) {
+    case 'fisio-bloom':
+      return (
+        <svg viewBox="0 0 180 180" fill="none" className={baseClass} aria-hidden="true">
+          <path
+            d="M90 36C106 62 110 92 90 124C70 92 74 62 90 36Z"
+            stroke="currentColor"
+            strokeWidth="1.15"
+          />
+          <path
+            d="M90 124C62 110 46 84 48 56C72 64 86 88 90 124Z"
+            stroke="currentColor"
+            strokeWidth="1.05"
+          />
+          <path
+            d="M90 124C118 110 134 84 132 56C108 64 94 88 90 124Z"
+            stroke="currentColor"
+            strokeWidth="1.05"
+          />
+          <path
+            d="M54 128C74 136 106 136 126 128"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+          <circle cx="90" cy="90" r="66" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 4" />
+        </svg>
+      );
     case 'facial-lumiere':
       return (
         <svg viewBox="0 0 180 180" fill="none" className={baseClass} aria-hidden="true">

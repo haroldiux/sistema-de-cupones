@@ -8,6 +8,187 @@ const globalForDb = globalThis as unknown as {
   __lumiereDb?: DatabaseSync;
 };
 
+const BLOOM_SKIN_FISIO_SERVICES = [
+  {
+    name: 'Limpieza facial profunda',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 60,
+    price: 100,
+    description:
+      'Facial · Renueva, purifica y revitaliza la piel eliminando impurezas, células muertas y exceso de sebo.',
+  },
+  {
+    name: 'Plasma rico en plaquetas',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 90,
+    price: 200,
+    description:
+      'Facial · Bioestimulación autóloga con plasma rico en plaquetas para reparación y regeneración tisular.',
+  },
+  {
+    name: 'PDRN',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 90,
+    price: 350,
+    description:
+      'Facial · Bioestimulación cutánea con polidesoxirribonucleótidos; mejora hidratación, elasticidad y textura.',
+  },
+  {
+    name: 'Drenaje linfático manual',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 30,
+    price: 80,
+    description:
+      'Corporal · Técnica terapéutica suave y rítmica que reduce retención de líquidos, pesadez y edemas.',
+  },
+  {
+    name: 'Maderoterapia corporal',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 30,
+    price: 80,
+    description:
+      'Corporal · Masaje con instrumentos de madera para estimular la circulación, modelar silueta y mejorar la piel.',
+  },
+  {
+    name: 'Paquete Reductivo Essential',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 60,
+    price: 550,
+    description:
+      'Corporal · Paquete inicial: 5 sesiones de masaje reductor, 5 de maderoterapia y crema térmica.',
+  },
+  {
+    name: 'Paquete Ultrasonic Body',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 60,
+    price: 750,
+    description:
+      'Corporal · Paquete combinado: 5 sesiones de ultrasonido, 5 de masaje reductor y 5 de drenaje linfático.',
+  },
+  {
+    name: 'Paquete Bloom Body Intensive',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 60,
+    price: 1050,
+    description:
+      'Corporal · Paquete intensivo: 4 sesiones de mesoterapia, 4 de ultrasonido, 4 de masaje reductor y 4 de drenaje linfático.',
+  },
+  {
+    name: 'Electrocauterización · Paquete Mini',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 60,
+    price: 50,
+    description:
+      'Electrocauterización · 3 a 5 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
+  },
+  {
+    name: 'Electrocauterización · Paquete Medium',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 90,
+    price: 100,
+    description:
+      'Electrocauterización · 6 a 10 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
+  },
+  {
+    name: 'Electrocauterización · Paquete Plus',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 90,
+    price: 200,
+    description:
+      'Electrocauterización · Lesiones múltiples (10 a 25). Incluye evaluación individual y cuidados posteriores.',
+  },
+  {
+    name: 'PRP capilar',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 60,
+    price: 200,
+    description:
+      'Capilar · Protocolo regenerativo para fortalecer el folículo piloso y mejorar la calidad del cabello.',
+  },
+  {
+    name: 'Exosoma capilar',
+    category: 'Fisioterapia Estética',
+    durationMinutes: 90,
+    price: 350,
+    description:
+      'Capilar · Tratamiento avanzado que regenera el cuero cabelludo, fortalece folículos y estimula el crecimiento.',
+  },
+];
+
+const PLACEHOLDER_STUDIO_SERVICES = [
+  {
+    name: 'Manicura Spa & Gelish',
+    category: 'Uñas',
+    durationMinutes: 50,
+    price: 85,
+    description: 'Limado, cutícula, exfoliación con sales y esmaltado semipermanente.',
+  },
+  {
+    name: 'Pedicura Deluxe Aromaterapia',
+    category: 'Uñas',
+    durationMinutes: 60,
+    price: 110,
+    description: 'Baño tibio con esencias botánicas, hidratación y esmaltado.',
+  },
+  {
+    name: 'Hidratación Capilar Keratina Silk',
+    category: 'Peluquería',
+    durationMinutes: 70,
+    price: 180,
+    description: 'Nutrición intensiva de fibra capilar con sellado térmico y brillo.',
+  },
+  {
+    name: 'Balayage & Matizado Ceci',
+    category: 'Peluquería',
+    durationMinutes: 150,
+    price: 380,
+    description: 'Iluminación personalizada con protección plex y brushing final.',
+  },
+];
+
+function syncBloomSkinCatalog(db: DatabaseSync): void {
+  const totalRow = db.prepare('SELECT COUNT(*) AS count FROM services').get() as {
+    count: number;
+  };
+  if (totalRow.count === 0) return;
+
+  const fisioRow = db
+    .prepare(
+      "SELECT COUNT(*) AS count FROM services WHERE category = 'Fisioterapia Estética'",
+    )
+    .get() as { count: number };
+  if (fisioRow.count > 0) return;
+
+  db.exec('BEGIN');
+  try {
+    db.exec(
+      "DELETE FROM services WHERE category IN ('Facial', 'Spa & Masajes', 'Cejas & Pestañas')",
+    );
+    db.exec(
+      "UPDATE services SET category = 'Peluquería' WHERE category = 'Cabello'",
+    );
+
+    const insertService = db.prepare(`
+      INSERT INTO services (id, name, category, duration_minutes, price, description, active)
+      VALUES (?, ?, ?, ?, ?, ?, 1)
+    `);
+    for (const svc of BLOOM_SKIN_FISIO_SERVICES) {
+      insertService.run(
+        randomUUID(),
+        svc.name,
+        svc.category,
+        svc.durationMinutes,
+        svc.price,
+        svc.description,
+      );
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
 function ensureColumn(
   db: DatabaseSync,
   table: string,
@@ -101,6 +282,7 @@ function initializeSchema(db: DatabaseSync): void {
 
   ensureColumn(db, 'gift_cards', 'allowed_category', 'TEXT');
   ensureColumn(db, 'gift_invites', 'allowed_category', 'TEXT');
+  syncBloomSkinCatalog(db);
 }
 
 function seedIfEmpty(db: DatabaseSync): void {
@@ -204,62 +386,8 @@ function seedIfEmpty(db: DatabaseSync): void {
     );
 
     const services = [
-      {
-        name: 'Limpieza Facial Profunda',
-        category: 'Facial',
-        durationMinutes: 60,
-        price: 120,
-        description: 'Exfoliación ultrasónica, extracción suave y mascarilla hidratante.',
-      },
-      {
-        name: 'Hydrafacial Ceci',
-        category: 'Facial',
-        durationMinutes: 75,
-        price: 220,
-        description: 'Renovación celular profunda con sueros antioxidantes y terapia LED.',
-      },
-      {
-        name: 'Manicura Spa & Gelish',
-        category: 'Uñas',
-        durationMinutes: 50,
-        price: 85,
-        description: 'Limado, cutícula, exfoliación con sales y esmaltado semipermanente.',
-      },
-      {
-        name: 'Pedicura Deluxe Aromaterapia',
-        category: 'Uñas',
-        durationMinutes: 60,
-        price: 110,
-        description: 'Baño tibio con esencias botánicas, hidratación y esmaltado.',
-      },
-      {
-        name: 'Masaje Relajante Piedras Calientes',
-        category: 'Spa & Masajes',
-        durationMinutes: 60,
-        price: 160,
-        description: 'Alivio muscular integral con aceites esenciales y piedras volcánicas.',
-      },
-      {
-        name: 'Lifting de Pestañas & Diseño de Cejas',
-        category: 'Cejas & Pestañas',
-        durationMinutes: 55,
-        price: 130,
-        description: 'Curvatura natural con keratina más perfilado personalizado.',
-      },
-      {
-        name: 'Hidratación Capilar Keratina Silk',
-        category: 'Cabello',
-        durationMinutes: 70,
-        price: 180,
-        description: 'Nutrición intensiva de fibra capilar con sellado térmico y brillo.',
-      },
-      {
-        name: 'Balayage & Matizado Ceci',
-        category: 'Cabello',
-        durationMinutes: 150,
-        price: 380,
-        description: 'Iluminación personalizada con protección plex y brushing final.',
-      },
+      ...BLOOM_SKIN_FISIO_SERVICES,
+      ...PLACEHOLDER_STUDIO_SERVICES,
     ];
 
     const insertService = db.prepare(`
