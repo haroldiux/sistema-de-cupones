@@ -1237,9 +1237,9 @@ export function AdminDashboard({
                       {compatibleServices.map((svc) => (
                         <option key={svc.id} value={svc.id}>
                           {svc.name} (
-                          {svc.priceVariable || svc.price <= 0
-                            ? 'Según material'
-                            : formatCurrency(svc.price)}
+                          {!svc.priceVariable && svc.price > 0
+                            ? `Ref. ${formatCurrency(svc.price)}`
+                            : 'Ingresar monto'}
                           )
                         </option>
                       ))}
@@ -1278,7 +1278,7 @@ export function AdminDashboard({
                     </div>
                     <div>
                       <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
-                        Monto a descontar (Bs)
+                        Monto a cobrar (Bs · editable)
                       </label>
                       <input
                         type="number"
@@ -1287,9 +1287,12 @@ export function AdminDashboard({
                         required
                         value={redeemAmount}
                         onChange={(e) => setRedeemAmount(e.target.value)}
-                        placeholder="120"
+                        placeholder="Ingresa el monto final"
                         className={`${inputClass} font-bold text-[#e7ca92]`}
                       />
+                      <p className="mt-1 text-[10px] text-[#a89e90]">
+                        Siempre editable según costo actual de insumos y diseño.
+                      </p>
                     </div>
                   </div>
 

@@ -1,15 +1,14 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
   Award,
-  Clock,
   CreditCard,
   Play,
   PlusCircle,
-  Search,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -20,7 +19,6 @@ import type {
   GiftCardDetails,
   RewardItem,
   RewardRedemption,
-  SalonService,
   User,
 } from '@/domain/types';
 import { GiftCardVisual } from '@/components/GiftCardVisual';
@@ -28,7 +26,6 @@ import { GiftCardVisual } from '@/components/GiftCardVisual';
 interface ClientPortalProps {
   user: User;
   cards: GiftCardDetails[];
-  services: SalonService[];
   settings: AppSettings;
   rewardItems: RewardItem[];
   initialRedemptions: RewardRedemption[];
@@ -51,7 +48,6 @@ function formatDateTime(iso: string): string {
 export function ClientPortal({
   user,
   cards,
-  services,
   settings,
   rewardItems,
   initialRedemptions,
@@ -60,7 +56,6 @@ export function ClientPortal({
     cards[0]?.id ?? '',
   );
   const [tutorialOpen, setTutorialOpen] = useState(false);
-  const [serviceSearch, setServiceSearch] = useState('');
   const [currentPoints, setCurrentPoints] = useState<number>(user.rewardPoints);
   const [myRedemptions, setMyRedemptions] =
     useState<RewardRedemption[]>(initialRedemptions);
@@ -491,92 +486,22 @@ export function ClientPortal({
         )}
       </section>
 
-      {/* Available Services for Redemption */}
-      <section className="space-y-4">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#d0ae72]">
-              Carta de Rituales
-            </span>
-            <h2 className="font-serif-display text-3xl font-normal text-[#f5efe6]">
-              Servicios disponibles para canje
-            </h2>
-          </div>
-
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#d0ae72]" />
-            <input
-              type="text"
-              value={serviceSearch}
-              onChange={(e) => setServiceSearch(e.target.value)}
-              placeholder="Buscar servicio..."
-              className="w-full rounded-sm border border-[#d0ae72]/30 bg-[#141210] py-2 pl-9 pr-8 text-xs text-[#f5efe6] placeholder:text-[#a89e90]/70 focus:border-[#d0ae72] focus:outline-none"
-            />
-            {serviceSearch && (
-              <button
-                type="button"
-                onClick={() => setServiceSearch('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a89e90] hover:text-[#f5efe6]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
+      {/* Compact Link to Services Catalog */}
+      <section className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#d0ae72]/20 bg-[#141210] px-5 py-4 sm:flex-row sm:items-center sm:px-7">
+        <div>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#d0ae72]">
+            Carta de Rituales
+          </span>
+          <p className="mt-1 text-sm text-[#f5efe6]">
+            ¿Quieres explorar nuestros tratamientos?
+          </p>
         </div>
-
-        <div className="divide-y divide-[#d0ae72]/15 rounded-xl border border-[#d0ae72]/20 bg-[#141210] px-5 sm:px-7">
-          {services
-            .filter((svc) => {
-              const q = serviceSearch
-                .trim()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase();
-              if (!q) return true;
-              const hay = `${svc.name} ${svc.category} ${svc.subcategory ?? ''}`
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase();
-              return hay.includes(q);
-            })
-            .map((svc) => (
-            <div
-              key={svc.id}
-              className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-3.5">
-                {svc.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={svc.imageUrl}
-                    alt={svc.name}
-                    className="h-12 w-16 shrink-0 rounded-md border border-[#d0ae72]/25 object-cover"
-                  />
-                )}
-                <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
-                    {svc.category}
-                    {svc.subcategory ? ` · ${svc.subcategory}` : ''}
-                  </span>
-                  <h3 className="font-serif-display text-xl font-normal text-[#f5efe6]">
-                    {svc.name}
-                  </h3>
-                </div>
-              </div>
-              <div className="flex items-center gap-5 text-xs">
-                <span className="inline-flex items-center gap-1 text-[#a89e90]">
-                  <Clock className="h-3.5 w-3.5" />
-                  {svc.durationMinutes} min
-                </span>
-                <span className="font-serif-display text-xl font-medium text-[#e7ca92]">
-                  {svc.priceVariable || svc.price <= 0
-                    ? 'Según material'
-                    : formatCurrency(svc.price)}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <Link
+          href="/#rituales"
+          className="inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#d0ae72]/45 bg-[#0b0a09] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e7ca92] transition-colors hover:bg-[#d0ae72] hover:text-[#0b0a09]"
+        >
+          Ver carta de servicios
+        </Link>
       </section>
 
       {/* Tutorial Video Modal */}

@@ -615,7 +615,7 @@ export function StorefrontShowcase({
       </section>
 
       {/* 03 / CARTA DE RITUALES */}
-      <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+      <section id="rituales" className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
         <div className="mb-12 text-center">
           <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#d0ae72]">
             Colección 03
@@ -842,25 +842,12 @@ export function StorefrontShowcase({
                       </div>
 
                       <div className="mt-5 flex items-center justify-between border-t border-[#d0ae72]/15 pt-3.5">
-                        {svc.priceVariable || svc.price <= 0 ? (
-                          <>
-                            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#a89e90]">
-                              Acumula puntos al cobrar
-                            </span>
-                            <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#e7ca92]">
-                              Según material
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#a89e90]">
-                              +{Math.floor(svc.price * settings.pointsPerBs)} pts
-                            </span>
-                            <span className="font-serif-display text-2xl font-medium text-[#e7ca92]">
-                              {formatCurrency(svc.price)}
-                            </span>
-                          </>
-                        )}
+                        <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#a89e90]">
+                          Acumula puntos Club Ceci
+                        </span>
+                        <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e7ca92]">
+                          Consultar en recepción
+                        </span>
                       </div>
                     </div>
                   ))}
