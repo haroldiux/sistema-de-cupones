@@ -63,9 +63,9 @@ export function StorefrontShowcase({
     'Cuidado & Spa',
     'Estructuras & Extensiones',
     'Refuerzo & Técnica',
-    'Manicura',
-    'Pedicura',
-    'Coloración',
+    'Corte & Cuidado',
+    'Coloración & Iluminación',
+    'Transición & Canas',
   ];
 
   const sortSubcategories = (list: string[]) =>
@@ -755,7 +755,9 @@ export function StorefrontShowcase({
                           </span>
                           <span className="inline-flex items-center gap-1 rounded-sm border border-white/10 bg-[#0b0a09]/70 px-2 py-0.5 text-[10px] text-[#a89e90]">
                             <Clock className="h-3 w-3 text-[#d0ae72]" />
-                            {svc.durationMinutes} min
+                            {svc.durationMinutes >= 240
+                              ? '4–6 hrs'
+                              : `${svc.durationMinutes} min`}
                           </span>
                         </div>
 

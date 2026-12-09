@@ -242,22 +242,105 @@ const NAILS_STUDIO_SERVICES = [
   },
 ];
 
-const PLACEHOLDER_STUDIO_SERVICES = [
+const HAIR_STUDIO_SERVICES = [
   {
-    name: 'Hidratación Capilar Keratina Silk',
+    name: 'Corte',
     category: 'Peluquería',
-    subcategory: 'Tratamientos Capilares',
-    durationMinutes: 70,
-    price: 180,
-    description: 'Nutrición intensiva de fibra capilar con sellado térmico y brillo.',
+    subcategory: 'Corte & Cuidado',
+    durationMinutes: 60,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Corte personalizado según forma de rostro y estilo, con acabado profesional.',
   },
   {
-    name: 'Balayage & Matizado Ceci',
+    name: 'Hidratación',
     category: 'Peluquería',
-    subcategory: 'Coloración',
-    durationMinutes: 150,
-    price: 380,
-    description: 'Iluminación personalizada con protección plex y brushing final.',
+    subcategory: 'Corte & Cuidado',
+    durationMinutes: 60,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Tratamiento nutritivo profundo para devolver suavidad, brillo y vitalidad a la fibra capilar.',
+  },
+  {
+    name: 'Tinte entero',
+    category: 'Peluquería',
+    subcategory: 'Coloración & Iluminación',
+    durationMinutes: 240,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Coloración uniforme en todo el cabello con cobertura completa y brillo duradero. Procedimiento de 4 a 6 horas.',
+  },
+  {
+    name: 'Balayage',
+    category: 'Peluquería',
+    subcategory: 'Coloración & Iluminación',
+    durationMinutes: 300,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Efecto natural y difuminado con transiciones suaves de luz. Procedimiento de 4 a 6 horas.',
+  },
+  {
+    name: 'Ombré',
+    category: 'Peluquería',
+    subcategory: 'Coloración & Iluminación',
+    durationMinutes: 300,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Transición gradual de oscuro a claro con degradado elegante en puntas. Procedimiento de 4 a 6 horas.',
+  },
+  {
+    name: 'Contour',
+    category: 'Peluquería',
+    subcategory: 'Coloración & Iluminación',
+    durationMinutes: 240,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Iluminación en zonas estratégicas del rostro para realzar facciones y aportar luminosidad. Procedimiento de 4 a 6 horas.',
+  },
+  {
+    name: 'Highlights',
+    category: 'Peluquería',
+    subcategory: 'Coloración & Iluminación',
+    durationMinutes: 300,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Iluminaciones más marcadas y visibles que aportan dimensión y contraste al cabello. Procedimiento de 4 a 6 horas.',
+  },
+  {
+    name: 'Efecto cana',
+    category: 'Peluquería',
+    subcategory: 'Transición & Canas',
+    durationMinutes: 300,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Transición de cana en todo el cabello con matiz sofisticado y uniforme. Procedimiento de 4 a 6 horas.',
+  },
+  {
+    name: 'Camuflaje de cana',
+    category: 'Peluquería',
+    subcategory: 'Transición & Canas',
+    durationMinutes: 300,
+    price: 0,
+    priceVariable: true,
+    imageUrl: null,
+    description:
+      'Babylights dejando sombras de cabello natural para integrar las canas de forma sutil. Procedimiento de 4 a 6 horas.',
   },
 ];
 
@@ -321,7 +404,8 @@ function syncServiceSubcategories(db: DatabaseSync): void {
   try {
     for (const svc of [
       ...BLOOM_SKIN_FISIO_SERVICES,
-      ...PLACEHOLDER_STUDIO_SERVICES,
+      ...NAILS_STUDIO_SERVICES,
+      ...HAIR_STUDIO_SERVICES,
     ]) {
       updateStmt.run(svc.subcategory, svc.description, svc.name);
     }
@@ -358,6 +442,51 @@ function syncNailsCatalog(db: DatabaseSync): void {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
     `);
     for (const svc of NAILS_STUDIO_SERVICES) {
+      insertService.run(
+        randomUUID(),
+        svc.name,
+        svc.category,
+        svc.subcategory,
+        svc.durationMinutes,
+        svc.price,
+        svc.priceVariable ? 1 : 0,
+        svc.imageUrl,
+        svc.description,
+      );
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
+function syncHairCatalog(db: DatabaseSync): void {
+  const totalRow = db.prepare('SELECT COUNT(*) AS count FROM services').get() as {
+    count: number;
+  };
+  if (totalRow.count === 0) return;
+
+  const balayageRow = db
+    .prepare(
+      "SELECT COUNT(*) AS count FROM services WHERE category = 'Peluquería' AND name = 'Balayage'",
+    )
+    .get() as { count: number };
+  if (balayageRow.count > 0) return;
+
+  db.exec('BEGIN');
+  try {
+    db.exec(
+      "DELETE FROM services WHERE category = 'Peluquería' AND name IN ('Hidratación Capilar Keratina Silk', 'Balayage & Matizado Ceci')",
+    );
+
+    const insertService = db.prepare(`
+      INSERT INTO services (
+        id, name, category, subcategory, duration_minutes, price, price_variable, image_url, description, active
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    `);
+    for (const svc of HAIR_STUDIO_SERVICES) {
       insertService.run(
         randomUUID(),
         svc.name,
@@ -521,6 +650,7 @@ function initializeSchema(db: DatabaseSync): void {
   syncBloomSkinCatalog(db);
   syncServiceSubcategories(db);
   syncNailsCatalog(db);
+  syncHairCatalog(db);
   seedConfigurableDefaults(db);
 }
 
@@ -734,7 +864,7 @@ function seedIfEmpty(db: DatabaseSync): void {
     }> = [
       ...BLOOM_SKIN_FISIO_SERVICES,
       ...NAILS_STUDIO_SERVICES,
-      ...PLACEHOLDER_STUDIO_SERVICES,
+      ...HAIR_STUDIO_SERVICES,
     ];
 
     const insertService = db.prepare(`
