@@ -19,19 +19,22 @@ export async function PATCH(
       subcategory?: string | null;
       durationMinutes?: number;
       price?: number;
+      priceVariable?: boolean;
+      imageUrl?: string | null;
       description?: string | null;
       active?: boolean;
     };
 
     const name = body.name?.trim() ?? '';
     const category = body.category?.trim() ?? '';
-    const price = Number(body.price);
+    const priceVariable = Boolean(body.priceVariable);
+    const price = Number(body.price ?? 0);
     const durationMinutes = Number(body.durationMinutes ?? 60);
 
     if (!name || !category) {
       throw new ValidationError('Nombre y categoría del servicio son obligatorios.');
     }
-    if (!Number.isFinite(price) || price <= 0) {
+    if (!priceVariable && (!Number.isFinite(price) || price <= 0)) {
       throw new ValidationError('El precio del servicio debe ser mayor a 0 Bs.');
     }
 
@@ -40,7 +43,9 @@ export async function PATCH(
       category,
       subcategory: body.subcategory ?? null,
       durationMinutes: Number.isFinite(durationMinutes) ? durationMinutes : 60,
-      price,
+      price: priceVariable ? 0 : price,
+      priceVariable,
+      imageUrl: body.imageUrl,
       description: body.description ?? null,
       active: body.active,
     });

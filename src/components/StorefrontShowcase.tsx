@@ -60,6 +60,9 @@ export function StorefrontShowcase({
     'Tratamientos Corporales',
     'Electrocauterización',
     'Tratamientos Capilares',
+    'Cuidado & Spa',
+    'Estructuras & Extensiones',
+    'Refuerzo & Técnica',
     'Manicura',
     'Pedicura',
     'Coloración',
@@ -733,9 +736,19 @@ export function StorefrontShowcase({
                   {group.items.map((svc) => (
                     <div
                       key={svc.id}
-                      className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-5 transition-all hover:border-[#d0ae72]/55 hover:bg-[#1b1815]"
+                      className="group flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-5 transition-all hover:border-[#d0ae72]/55 hover:bg-[#1b1815]"
                     >
                       <div className="space-y-2">
+                        {svc.imageUrl && (
+                          <div className="mb-3 overflow-hidden rounded-lg border border-[#d0ae72]/20 bg-[#0b0a09]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={svc.imageUrl}
+                              alt={svc.name}
+                              className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          </div>
+                        )}
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
                             {svc.category}
@@ -758,12 +771,25 @@ export function StorefrontShowcase({
                       </div>
 
                       <div className="mt-5 flex items-center justify-between border-t border-[#d0ae72]/15 pt-3.5">
-                        <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#a89e90]">
-                          +{Math.floor(svc.price * settings.pointsPerBs)} pts
-                        </span>
-                        <span className="font-serif-display text-2xl font-medium text-[#e7ca92]">
-                          {formatCurrency(svc.price)}
-                        </span>
+                        {svc.priceVariable || svc.price <= 0 ? (
+                          <>
+                            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#a89e90]">
+                              Acumula puntos al cobrar
+                            </span>
+                            <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#e7ca92]">
+                              Según material
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#a89e90]">
+                              +{Math.floor(svc.price * settings.pointsPerBs)} pts
+                            </span>
+                            <span className="font-serif-display text-2xl font-medium text-[#e7ca92]">
+                              {formatCurrency(svc.price)}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   ))}

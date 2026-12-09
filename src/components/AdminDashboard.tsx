@@ -180,6 +180,8 @@ export function AdminDashboard({
   const [svcSubcategory, setSvcSubcategory] = useState('');
   const [svcDuration, setSvcDuration] = useState('60');
   const [svcPrice, setSvcPrice] = useState('');
+  const [svcPriceVariable, setSvcPriceVariable] = useState(false);
+  const [svcImageUrl, setSvcImageUrl] = useState('');
   const [svcDesc, setSvcDesc] = useState('');
   const [svcLoading, setSvcLoading] = useState(false);
   const [svcError, setSvcError] = useState<string | null>(null);
@@ -310,7 +312,9 @@ export function AdminDashboard({
     const found = services.find((s) => s.id === serviceId);
     if (found) {
       setRedeemServiceName(found.name);
-      setRedeemAmount(String(found.price));
+      setRedeemAmount(
+        found.priceVariable || found.price <= 0 ? '' : String(found.price),
+      );
     }
   }
 
@@ -612,6 +616,8 @@ export function AdminDashboard({
     setSvcSubcategory('');
     setSvcDuration('60');
     setSvcPrice('');
+    setSvcPriceVariable(false);
+    setSvcImageUrl('');
     setSvcDesc('');
     setSvcError(null);
   }
@@ -622,7 +628,9 @@ export function AdminDashboard({
     setSvcCategory(svc.category);
     setSvcSubcategory(svc.subcategory ?? '');
     setSvcDuration(String(svc.durationMinutes));
-    setSvcPrice(String(svc.price));
+    setSvcPrice(svc.priceVariable || svc.price <= 0 ? '' : String(svc.price));
+    setSvcPriceVariable(svc.priceVariable || svc.price <= 0);
+    setSvcImageUrl(svc.imageUrl ?? '');
     setSvcDesc(svc.description ?? '');
     setSvcError(null);
   }
@@ -644,7 +652,9 @@ export function AdminDashboard({
           category: svcCategory,
           subcategory: svcSubcategory.trim() || null,
           durationMinutes: Number(svcDuration),
-          price: Number(svcPrice),
+          price: svcPriceVariable ? 0 : Number(svcPrice),
+          priceVariable: svcPriceVariable,
+          imageUrl: svcImageUrl.trim() || null,
           description: svcDesc || null,
         }),
       });
@@ -1225,7 +1235,11 @@ export function AdminDashboard({
                       </option>
                       {compatibleServices.map((svc) => (
                         <option key={svc.id} value={svc.id}>
-                          {svc.name} ({formatCurrency(svc.price)})
+                          {svc.name} (
+                          {svc.priceVariable || svc.price <= 0
+                            ? 'Según material'
+                            : formatCurrency(svc.price)}
+                          )
                         </option>
                       ))}
                       {incompatibleServices.length > 0 && (
@@ -2245,19 +2259,46 @@ export function AdminDashboard({
               />
             </div>
 
+            <div className="space-y-2.5">
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-[#f5efe6]">
+                <input
+                  type="checkbox"
+                  checked={svcPriceVariable}
+                  onChange={(e) => setSvcPriceVariable(e.target.checked)}
+                  className="h-4 w-4 accent-[#d0ae72]"
+                />
+                <span>Precio variable (según material / diseño)</span>
+              </label>
+
+              {!svcPriceVariable && (
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Precio (Bs)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    required={!svcPriceVariable}
+                    value={svcPrice}
+                    onChange={(e) => setSvcPrice(e.target.value)}
+                    placeholder="150"
+                    className={`${inputClass} font-bold text-[#e7ca92]`}
+                  />
+                </div>
+              )}
+            </div>
+
             <div>
               <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
-                Precio (Bs)
+                Imagen (ruta o URL, opcional)
               </label>
               <input
-                type="number"
-                step="0.01"
-                min="1"
-                required
-                value={svcPrice}
-                onChange={(e) => setSvcPrice(e.target.value)}
-                placeholder="150"
-                className={`${inputClass} font-bold text-[#e7ca92]`}
+                type="text"
+                value={svcImageUrl}
+                onChange={(e) => setSvcImageUrl(e.target.value)}
+                placeholder="/images/services/unas-soft-gel.png"
+                className={inputClass}
               />
             </div>
 
@@ -2317,6 +2358,16 @@ export function AdminDashboard({
                       </button>
                     </div>
                   </div>
+                  {svc.imageUrl && (
+                    <div className="mb-2.5 overflow-hidden rounded-lg border border-[#d0ae72]/20 bg-[#0b0a09]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={svc.imageUrl}
+                        alt={svc.name}
+                        className="aspect-[16/10] w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <h4 className="font-serif-display mt-1.5 text-xl font-normal text-[#f5efe6]">
                     {svc.name}
                   </h4>
@@ -2329,7 +2380,9 @@ export function AdminDashboard({
                 <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
                   <span className="text-[#a89e90]">{svc.durationMinutes} min</span>
                   <span className="font-serif-display text-lg font-medium text-[#e7ca92]">
-                    {formatCurrency(svc.price)}
+                    {svc.priceVariable || svc.price <= 0
+                      ? 'Según material'
+                      : formatCurrency(svc.price)}
                   </span>
                 </div>
               </div>

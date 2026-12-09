@@ -114,6 +114,8 @@ export interface SalonService {
   subcategory: string | null;
   durationMinutes: number;
   price: number;
+  priceVariable: boolean;
+  imageUrl: string | null;
   description: string | null;
   active: boolean;
 }

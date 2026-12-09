@@ -129,23 +129,120 @@ const BLOOM_SKIN_FISIO_SERVICES = [
   },
 ];
 
-const PLACEHOLDER_STUDIO_SERVICES = [
+const NAILS_STUDIO_SERVICES = [
   {
-    name: 'Manicura Spa & Gelish',
+    name: 'Manicura',
     category: 'Uñas',
-    subcategory: 'Manicura',
-    durationMinutes: 50,
-    price: 85,
-    description: 'Limado, cutícula, exfoliación con sales y esmaltado semipermanente.',
+    subcategory: 'Cuidado & Spa',
+    durationMinutes: 45,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-manicura.png',
+    description:
+      'Limado, cuidado profundo de cutículas, hidratación y acabado impecable. Precio variable según diseño y material.',
   },
   {
-    name: 'Pedicura Deluxe Aromaterapia',
+    name: 'Pedicura',
     category: 'Uñas',
-    subcategory: 'Pedicura',
+    subcategory: 'Cuidado & Spa',
     durationMinutes: 60,
-    price: 110,
-    description: 'Baño tibio con esencias botánicas, hidratación y esmaltado.',
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-pedicura.png',
+    description:
+      'Higiene, exfoliación, hidratación profunda y esmaltado profesional para pies. Precio variable según diseño y material.',
   },
+  {
+    name: 'Acripie',
+    category: 'Uñas',
+    subcategory: 'Cuidado & Spa',
+    durationMinutes: 60,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-acripie.png',
+    description:
+      'Reconstrucción y estilizado con acrílico en uñas de los pies para un acabado uniforme y duradero. Precio variable según material.',
+  },
+  {
+    name: 'Soft Gel',
+    category: 'Uñas',
+    subcategory: 'Estructuras & Extensiones',
+    durationMinutes: 75,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-soft-gel.png',
+    description:
+      'Extensiones ligeras de cobertura completa en gel flexible con acabado natural y ultrabrillante. Precio variable según largo y diseño.',
+  },
+  {
+    name: 'Acrílico',
+    category: 'Uñas',
+    subcategory: 'Estructuras & Extensiones',
+    durationMinutes: 90,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-acrilico.png',
+    description:
+      'Uñas esculpidas en acrílico de alta resistencia con forma y largo personalizados. Precio variable según largo y material.',
+  },
+  {
+    name: 'Polygel',
+    category: 'Uñas',
+    subcategory: 'Estructuras & Extensiones',
+    durationMinutes: 90,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-polygel.png',
+    description:
+      'Técnica híbrida que combina la ligereza del gel con la resistencia del acrílico. Precio variable según diseño y material.',
+  },
+  {
+    name: 'Press-On',
+    category: 'Uñas',
+    subcategory: 'Estructuras & Extensiones',
+    durationMinutes: 45,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-press-on.png',
+    description:
+      'Uñas personalizadas listas para lucir con ajuste preciso y acabado de salón. Precio variable según diseño y material.',
+  },
+  {
+    name: 'Builder Gel',
+    category: 'Uñas',
+    subcategory: 'Refuerzo & Técnica',
+    durationMinutes: 75,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-builder-gel.png',
+    description:
+      'Gel constructor autonivelante ideal para aportar estructura, fuerza y brillo natural. Precio variable según material.',
+  },
+  {
+    name: 'Kapping',
+    category: 'Uñas',
+    subcategory: 'Refuerzo & Técnica',
+    durationMinutes: 60,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-kapping.png',
+    description:
+      'Baño de refuerzo sobre la uña natural para evitar quiebres y prolongar el esmaltado. Precio variable según material.',
+  },
+  {
+    name: 'Dipping',
+    category: 'Uñas',
+    subcategory: 'Refuerzo & Técnica',
+    durationMinutes: 60,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/unas-dipping.png',
+    description:
+      'Sistema de esmaltado en polvo de alta durabilidad sin lámpara UV y acabado uniforme. Precio variable según material.',
+  },
+];
+
+const PLACEHOLDER_STUDIO_SERVICES = [
   {
     name: 'Hidratación Capilar Keratina Silk',
     category: 'Peluquería',
@@ -235,6 +332,51 @@ function syncServiceSubcategories(db: DatabaseSync): void {
   }
 }
 
+function syncNailsCatalog(db: DatabaseSync): void {
+  const totalRow = db.prepare('SELECT COUNT(*) AS count FROM services').get() as {
+    count: number;
+  };
+  if (totalRow.count === 0) return;
+
+  const softGelRow = db
+    .prepare(
+      "SELECT COUNT(*) AS count FROM services WHERE category = 'Uñas' AND name = 'Soft Gel'",
+    )
+    .get() as { count: number };
+  if (softGelRow.count > 0) return;
+
+  db.exec('BEGIN');
+  try {
+    db.exec(
+      "DELETE FROM services WHERE category = 'Uñas' AND name IN ('Manicura Spa & Gelish', 'Pedicura Deluxe Aromaterapia')",
+    );
+
+    const insertService = db.prepare(`
+      INSERT INTO services (
+        id, name, category, subcategory, duration_minutes, price, price_variable, image_url, description, active
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    `);
+    for (const svc of NAILS_STUDIO_SERVICES) {
+      insertService.run(
+        randomUUID(),
+        svc.name,
+        svc.category,
+        svc.subcategory,
+        svc.durationMinutes,
+        svc.price,
+        svc.priceVariable ? 1 : 0,
+        svc.imageUrl,
+        svc.description,
+      );
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
 function ensureColumn(
   db: DatabaseSync,
   table: string,
@@ -303,6 +445,8 @@ function initializeSchema(db: DatabaseSync): void {
       subcategory TEXT,
       duration_minutes INTEGER NOT NULL,
       price REAL NOT NULL,
+      price_variable INTEGER NOT NULL DEFAULT 0,
+      image_url TEXT,
       description TEXT,
       active INTEGER NOT NULL DEFAULT 1
     );
@@ -372,8 +516,11 @@ function initializeSchema(db: DatabaseSync): void {
   ensureColumn(db, 'gift_cards', 'allowed_category', 'TEXT');
   ensureColumn(db, 'gift_invites', 'allowed_category', 'TEXT');
   ensureColumn(db, 'services', 'subcategory', 'TEXT');
+  ensureColumn(db, 'services', 'price_variable', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'services', 'image_url', 'TEXT');
   syncBloomSkinCatalog(db);
   syncServiceSubcategories(db);
+  syncNailsCatalog(db);
   seedConfigurableDefaults(db);
 }
 
@@ -575,14 +722,26 @@ function seedIfEmpty(db: DatabaseSync): void {
       twoDaysAgo,
     );
 
-    const services = [
+    const services: Array<{
+      name: string;
+      category: string;
+      subcategory: string;
+      durationMinutes: number;
+      price: number;
+      priceVariable?: boolean;
+      imageUrl?: string | null;
+      description: string;
+    }> = [
       ...BLOOM_SKIN_FISIO_SERVICES,
+      ...NAILS_STUDIO_SERVICES,
       ...PLACEHOLDER_STUDIO_SERVICES,
     ];
 
     const insertService = db.prepare(`
-      INSERT INTO services (id, name, category, subcategory, duration_minutes, price, description, active)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+      INSERT INTO services (
+        id, name, category, subcategory, duration_minutes, price, price_variable, image_url, description, active
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
     `);
 
     for (const svc of services) {
@@ -593,6 +752,8 @@ function seedIfEmpty(db: DatabaseSync): void {
         svc.subcategory,
         svc.durationMinutes,
         svc.price,
+        svc.priceVariable ? 1 : 0,
+        svc.imageUrl ?? null,
         svc.description,
       );
     }

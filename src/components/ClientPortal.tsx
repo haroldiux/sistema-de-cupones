@@ -504,15 +504,26 @@ export function ClientPortal({
           {services.map((svc) => (
             <div
               key={svc.id}
-              className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
             >
-              <div>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
-                  {svc.category}
-                </span>
-                <h3 className="font-serif-display text-xl font-normal text-[#f5efe6]">
-                  {svc.name}
-                </h3>
+              <div className="flex items-center gap-3.5">
+                {svc.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={svc.imageUrl}
+                    alt={svc.name}
+                    className="h-12 w-16 shrink-0 rounded-md border border-[#d0ae72]/25 object-cover"
+                  />
+                )}
+                <div>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d0ae72]">
+                    {svc.category}
+                    {svc.subcategory ? ` · ${svc.subcategory}` : ''}
+                  </span>
+                  <h3 className="font-serif-display text-xl font-normal text-[#f5efe6]">
+                    {svc.name}
+                  </h3>
+                </div>
               </div>
               <div className="flex items-center gap-5 text-xs">
                 <span className="inline-flex items-center gap-1 text-[#a89e90]">
@@ -520,7 +531,9 @@ export function ClientPortal({
                   {svc.durationMinutes} min
                 </span>
                 <span className="font-serif-display text-xl font-medium text-[#e7ca92]">
-                  {formatCurrency(svc.price)}
+                  {svc.priceVariable || svc.price <= 0
+                    ? 'Según material'
+                    : formatCurrency(svc.price)}
                 </span>
               </div>
             </div>

@@ -10,6 +10,8 @@ interface ServiceRow {
   subcategory: string | null;
   duration_minutes: number;
   price: number;
+  price_variable: number;
+  image_url: string | null;
   description: string | null;
   active: number;
 }
@@ -22,6 +24,8 @@ function mapService(row: ServiceRow): SalonService {
     subcategory: row.subcategory ?? null,
     durationMinutes: Number(row.duration_minutes),
     price: Number(row.price),
+    priceVariable: Boolean(row.price_variable),
+    imageUrl: row.image_url ?? null,
     description: row.description,
     active: Boolean(row.active),
   };
@@ -62,21 +66,30 @@ export const serviceRepository = {
     subcategory?: string | null;
     durationMinutes: number;
     price: number;
+    priceVariable?: boolean;
+    imageUrl?: string | null;
     description: string | null;
   }): SalonService {
     const db = getDb();
     const id = randomUUID();
     const subcategory = input.subcategory?.trim() || null;
+    const priceVariable = Boolean(input.priceVariable);
+    const imageUrl = input.imageUrl?.trim() || null;
+    const price = priceVariable ? 0 : input.price;
     db.prepare(`
-      INSERT INTO services (id, name, category, subcategory, duration_minutes, price, description, active)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+      INSERT INTO services (
+        id, name, category, subcategory, duration_minutes, price, price_variable, image_url, description, active
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
     `).run(
       id,
       input.name.trim(),
       input.category.trim(),
       subcategory,
       Math.max(5, Math.round(input.durationMinutes)),
-      input.price,
+      price,
+      priceVariable ? 1 : 0,
+      imageUrl,
       input.description ? input.description.trim() : null,
     );
 
@@ -86,7 +99,9 @@ export const serviceRepository = {
       category: input.category.trim(),
       subcategory,
       durationMinutes: Math.max(5, Math.round(input.durationMinutes)),
-      price: input.price,
+      price,
+      priceVariable,
+      imageUrl,
       description: input.description ? input.description.trim() : null,
       active: true,
     };
@@ -100,6 +115,8 @@ export const serviceRepository = {
       subcategory?: string | null;
       durationMinutes: number;
       price: number;
+      priceVariable?: boolean;
+      imageUrl?: string | null;
       description: string | null;
       active?: boolean;
     },
@@ -112,19 +129,27 @@ export const serviceRepository = {
     const cleanCategory = input.category.trim();
     const cleanSubcategory = input.subcategory?.trim() || null;
     const duration = Math.max(5, Math.round(input.durationMinutes));
+    const priceVariable = input.priceVariable ?? existing.priceVariable;
+    const cleanImageUrl =
+      input.imageUrl !== undefined
+        ? input.imageUrl?.trim() || null
+        : existing.imageUrl;
+    const price = priceVariable ? 0 : input.price;
     const cleanDesc = input.description ? input.description.trim() : null;
     const isActive = input.active ?? existing.active;
 
     db.prepare(`
       UPDATE services
-      SET name = ?, category = ?, subcategory = ?, duration_minutes = ?, price = ?, description = ?, active = ?
+      SET name = ?, category = ?, subcategory = ?, duration_minutes = ?, price = ?, price_variable = ?, image_url = ?, description = ?, active = ?
       WHERE id = ?
     `).run(
       cleanName,
       cleanCategory,
       cleanSubcategory,
       duration,
-      input.price,
+      price,
+      priceVariable ? 1 : 0,
+      cleanImageUrl,
       cleanDesc,
       isActive ? 1 : 0,
       id,
@@ -136,7 +161,9 @@ export const serviceRepository = {
       category: cleanCategory,
       subcategory: cleanSubcategory,
       durationMinutes: duration,
-      price: input.price,
+      price,
+      priceVariable,
+      imageUrl: cleanImageUrl,
       description: cleanDesc,
       active: isActive,
     };
