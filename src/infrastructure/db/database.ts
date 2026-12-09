@@ -250,7 +250,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-corte.png',
     description:
       'Corte personalizado según forma de rostro y estilo, con acabado profesional.',
   },
@@ -261,7 +261,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-hidratacion.png',
     description:
       'Tratamiento nutritivo profundo para devolver suavidad, brillo y vitalidad a la fibra capilar.',
   },
@@ -272,7 +272,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 240,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-tinte-entero.png',
     description:
       'Coloración uniforme en todo el cabello con cobertura completa y brillo duradero. Procedimiento de 4 a 6 horas.',
   },
@@ -283,7 +283,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-balayage.png',
     description:
       'Efecto natural y difuminado con transiciones suaves de luz. Procedimiento de 4 a 6 horas.',
   },
@@ -294,7 +294,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-ombre.png',
     description:
       'Transición gradual de oscuro a claro con degradado elegante en puntas. Procedimiento de 4 a 6 horas.',
   },
@@ -305,7 +305,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 240,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-contour.png',
     description:
       'Iluminación en zonas estratégicas del rostro para realzar facciones y aportar luminosidad. Procedimiento de 4 a 6 horas.',
   },
@@ -316,7 +316,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-highlights.png',
     description:
       'Iluminaciones más marcadas y visibles que aportan dimensión y contraste al cabello. Procedimiento de 4 a 6 horas.',
   },
@@ -327,7 +327,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-efecto-cana.png',
     description:
       'Transición de cana en todo el cabello con matiz sofisticado y uniforme. Procedimiento de 4 a 6 horas.',
   },
@@ -338,7 +338,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: null,
+    imageUrl: '/images/services/pelo-camuflaje-cana.png',
     description:
       'Babylights dejando sombras de cabello natural para integrar las canas de forma sutil. Procedimiento de 4 a 6 horas.',
   },
@@ -651,7 +651,36 @@ function initializeSchema(db: DatabaseSync): void {
   syncServiceSubcategories(db);
   syncNailsCatalog(db);
   syncHairCatalog(db);
+  syncServiceImages(db);
   seedConfigurableDefaults(db);
+}
+
+function syncServiceImages(db: DatabaseSync): void {
+  const missingRow = db
+    .prepare(
+      "SELECT COUNT(*) AS count FROM services WHERE category = 'Peluquería' AND (image_url IS NULL OR image_url = '')",
+    )
+    .get() as { count: number };
+  if (missingRow.count === 0) return;
+
+  const updateStmt = db.prepare(`
+    UPDATE services
+    SET image_url = ?
+    WHERE name = ? AND (image_url IS NULL OR image_url = '')
+  `);
+
+  db.exec('BEGIN');
+  try {
+    for (const svc of [...NAILS_STUDIO_SERVICES, ...HAIR_STUDIO_SERVICES]) {
+      if (svc.imageUrl) {
+        updateStmt.run(svc.imageUrl, svc.name);
+      }
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 }
 
 function seedConfigurableDefaults(db: DatabaseSync): void {

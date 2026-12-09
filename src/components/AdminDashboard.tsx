@@ -183,6 +183,7 @@ export function AdminDashboard({
   const [svcPriceVariable, setSvcPriceVariable] = useState(false);
   const [svcImageUrl, setSvcImageUrl] = useState('');
   const [svcDesc, setSvcDesc] = useState('');
+  const [svcSearch, setSvcSearch] = useState('');
   const [svcLoading, setSvcLoading] = useState(false);
   const [svcError, setSvcError] = useState<string | null>(null);
 
@@ -2327,8 +2328,43 @@ export function AdminDashboard({
             </button>
           </form>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
-            {services.map((svc) => (
+          <div className="space-y-4 lg:col-span-8">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#d0ae72]" />
+              <input
+                type="text"
+                value={svcSearch}
+                onChange={(e) => setSvcSearch(e.target.value)}
+                placeholder="Filtrar servicios por nombre, categoría o subcategoría..."
+                className={`${inputClass} pl-9 pr-9`}
+              />
+              {svcSearch && (
+                <button
+                  type="button"
+                  onClick={() => setSvcSearch('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a89e90] hover:text-[#f5efe6]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {services
+                .filter((svc) => {
+                  const q = svcSearch
+                    .trim()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+                  if (!q) return true;
+                  const hay = `${svc.name} ${svc.category} ${svc.subcategory ?? ''}`
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+                  return hay.includes(q);
+                })
+                .map((svc) => (
               <div
                 key={svc.id}
                 className="flex flex-col justify-between rounded-xl border border-[#d0ae72]/20 bg-[#141210] p-4"
@@ -2387,6 +2423,7 @@ export function AdminDashboard({
                 </div>
               </div>
             ))}
+            </div>
           </div>
         </div>
       )}

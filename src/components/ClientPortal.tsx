@@ -9,6 +9,7 @@ import {
   CreditCard,
   Play,
   PlusCircle,
+  Search,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -59,6 +60,7 @@ export function ClientPortal({
     cards[0]?.id ?? '',
   );
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [serviceSearch, setServiceSearch] = useState('');
   const [currentPoints, setCurrentPoints] = useState<number>(user.rewardPoints);
   const [myRedemptions, setMyRedemptions] =
     useState<RewardRedemption[]>(initialRedemptions);
@@ -491,17 +493,53 @@ export function ClientPortal({
 
       {/* Available Services for Redemption */}
       <section className="space-y-4">
-        <div>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#d0ae72]">
-            Carta de Rituales
-          </span>
-          <h2 className="font-serif-display text-3xl font-normal text-[#f5efe6]">
-            Servicios disponibles para canje
-          </h2>
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#d0ae72]">
+              Carta de Rituales
+            </span>
+            <h2 className="font-serif-display text-3xl font-normal text-[#f5efe6]">
+              Servicios disponibles para canje
+            </h2>
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#d0ae72]" />
+            <input
+              type="text"
+              value={serviceSearch}
+              onChange={(e) => setServiceSearch(e.target.value)}
+              placeholder="Buscar servicio..."
+              className="w-full rounded-sm border border-[#d0ae72]/30 bg-[#141210] py-2 pl-9 pr-8 text-xs text-[#f5efe6] placeholder:text-[#a89e90]/70 focus:border-[#d0ae72] focus:outline-none"
+            />
+            {serviceSearch && (
+              <button
+                type="button"
+                onClick={() => setServiceSearch('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a89e90] hover:text-[#f5efe6]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="divide-y divide-[#d0ae72]/15 rounded-xl border border-[#d0ae72]/20 bg-[#141210] px-5 sm:px-7">
-          {services.map((svc) => (
+          {services
+            .filter((svc) => {
+              const q = serviceSearch
+                .trim()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+              if (!q) return true;
+              const hay = `${svc.name} ${svc.category} ${svc.subcategory ?? ''}`
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+              return hay.includes(q);
+            })
+            .map((svc) => (
             <div
               key={svc.id}
               className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"

@@ -10,7 +10,9 @@ import {
   Download,
   Play,
   QrCode,
+  Search,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { BRAND_CONFIG } from '@/config/brand';
 import { calculateDiscountPercent, formatCurrency } from '@/domain/card-utils';
@@ -51,6 +53,13 @@ export function StorefrontShowcase({
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('ALL');
   const [serviceSubcategoryFilter, setServiceSubcategoryFilter] =
     useState<string>('ALL');
+  const [serviceSearch, setServiceSearch] = useState<string>('');
+
+  const normalizeText = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
 
   const bsPerPoint =
     settings.pointsPerBs > 0 ? Math.round(1 / settings.pointsPerBs) : 10;
@@ -92,12 +101,21 @@ export function StorefrontShowcase({
     ),
   );
 
-  const filteredServices =
+  const subcategoryFilteredServices =
     serviceSubcategoryFilter === 'ALL'
       ? categoryFilteredServices
       : categoryFilteredServices.filter(
           (s) => (s.subcategory || 'General') === serviceSubcategoryFilter,
         );
+
+  const normalizedQuery = normalizeText(serviceSearch.trim());
+  const filteredServices = normalizedQuery
+    ? subcategoryFilteredServices.filter((s) =>
+        normalizeText(
+          `${s.name} ${s.category} ${s.subcategory ?? ''} ${s.description ?? ''}`,
+        ).includes(normalizedQuery),
+      )
+    : subcategoryFilteredServices;
 
   const groupedServices = sortSubcategories(
     Array.from(
@@ -640,8 +658,38 @@ export function StorefrontShowcase({
             </div>
           </div>
 
-          {/* Category & Subcategory Filter Pills */}
+          {/* Live Search + Category & Subcategory Filter Pills */}
           <div className="space-y-3">
+            <div className="mx-auto max-w-xl">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#d0ae72]" />
+                <input
+                  type="text"
+                  value={serviceSearch}
+                  onChange={(e) => setServiceSearch(e.target.value)}
+                  placeholder="Buscar servicio (ej. Balayage, Soft Gel, Limpieza facial, Canas...)"
+                  className="w-full rounded-sm border border-[#d0ae72]/35 bg-[#141210] py-2.5 pl-10 pr-10 text-sm text-[#f5efe6] placeholder:text-[#a89e90]/70 focus:border-[#d0ae72] focus:outline-none"
+                />
+                {serviceSearch && (
+                  <button
+                    type="button"
+                    aria-label="Limpiar búsqueda"
+                    onClick={() => setServiceSearch('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm p-1 text-[#a89e90] hover:text-[#f5efe6]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              {normalizedQuery && (
+                <p className="mt-1.5 text-center text-[11px] text-[#a89e90]">
+                  Mostrando {filteredServices.length}{' '}
+                  {filteredServices.length === 1 ? 'resultado' : 'resultados'} para{' '}
+                  <span className="text-[#e7ca92]">&ldquo;{serviceSearch.trim()}&rdquo;</span>
+                </p>
+              )}
+            </div>
+
             <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
@@ -715,7 +763,28 @@ export function StorefrontShowcase({
 
           {/* Subcategory-Grouped 3-Column Grid */}
           <div className="space-y-10">
-            {groupedServices.map((group, groupIdx) => (
+            {groupedServices.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#d0ae72]/30 bg-[#141210] p-10 text-center">
+                <p className="font-serif-display text-2xl text-[#f5efe6]">
+                  No encontramos servicios para &ldquo;{serviceSearch.trim() || serviceCategoryFilter}&rdquo;
+                </p>
+                <p className="mt-1.5 text-xs text-[#a89e90]">
+                  Prueba con otro término o limpia los filtros para ver todo el catálogo.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setServiceSearch('');
+                    setServiceCategoryFilter('ALL');
+                    setServiceSubcategoryFilter('ALL');
+                  }}
+                  className="mt-4 rounded-sm border border-[#d0ae72] bg-[#d0ae72] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0b0a09] hover:bg-[#e7ca92]"
+                >
+                  Ver todos los servicios
+                </button>
+              </div>
+            ) : (
+              groupedServices.map((group, groupIdx) => (
               <div key={group.subcategory} className="space-y-4">
                 <div className="flex items-center justify-between gap-4 border-b border-[#d0ae72]/20 pb-3">
                   <div className="flex items-baseline gap-3">
@@ -797,7 +866,8 @@ export function StorefrontShowcase({
                   ))}
                 </div>
               </div>
-            ))}
+            ))
+            )}
           </div>
         </div>
       </section>
