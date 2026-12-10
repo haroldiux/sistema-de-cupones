@@ -579,7 +579,7 @@ export function StorefrontShowcase({
 
               <div className="pt-2">
                 <a
-                  href="/tutorial-gift-card.mp4?v=3"
+                  href="/tutorial-gift-card.mp4?v=4"
                   download="Tutorial-Gift-Card-Ceci-Beauty-Studio.mp4"
                   className="inline-flex items-center gap-2 rounded-sm border border-[#d0ae72]/50 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e7ca92] transition-colors hover:bg-[#d0ae72] hover:text-[#0b0a09]"
                 >
@@ -598,7 +598,7 @@ export function StorefrontShowcase({
                   poster="/images/gift-ritual.webp"
                   className="aspect-video w-full object-cover"
                 >
-                  <source src="/tutorial-gift-card.mp4?v=3" type="video/mp4" />
+                  <source src="/tutorial-gift-card.mp4?v=4" type="video/mp4" />
                   Tu navegador no admite reproducción de video MP4.
                 </video>
               </div>

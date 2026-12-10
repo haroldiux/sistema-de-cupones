@@ -538,7 +538,7 @@ export function ClientPortal({
               poster="/images/gift-ritual.webp"
               className="aspect-video w-full rounded-lg border border-[#d0ae72]/25 bg-black"
             >
-              <source src="/tutorial-gift-card.mp4?v=3" type="video/mp4" />
+              <source src="/tutorial-gift-card.mp4?v=4" type="video/mp4" />
             </video>
           </div>
         </div>
