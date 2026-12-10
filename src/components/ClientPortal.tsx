@@ -535,7 +535,7 @@ export function ClientPortal({
               controls
               autoPlay
               playsInline
-              poster="/images/gift-ritual.png"
+              poster="/images/gift-ritual.webp"
               className="aspect-video w-full rounded-lg border border-[#d0ae72]/25 bg-black"
             >
               <source src="/tutorial-gift-card.mp4?v=2" type="video/mp4" />

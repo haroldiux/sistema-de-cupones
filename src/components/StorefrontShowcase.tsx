@@ -253,8 +253,9 @@ export function StorefrontShowcase({
               <div className="relative mb-6 h-52 w-full overflow-hidden rounded-lg border border-[#d0ae72]/20 sm:h-56">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/hero-spa.png"
+                  src="/images/hero-spa.webp"
                   alt="Interior de Ceci Beauty Studio"
+                  decoding="async"
                   className="h-full w-full object-cover brightness-75 contrast-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09] via-[#0b0a09]/35 to-transparent" />
@@ -375,8 +376,10 @@ export function StorefrontShowcase({
             <div className="overflow-hidden rounded-xl border border-[#d0ae72]/25 bg-[#141210] p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/gift-ritual.png"
+                src="/images/gift-ritual.webp"
                 alt="Presentación de regalo Ceci Beauty Studio"
+                loading="lazy"
+                decoding="async"
                 className="aspect-[4/3] w-full rounded-lg object-cover brightness-90"
               />
             </div>
@@ -592,7 +595,7 @@ export function StorefrontShowcase({
                   controls
                   playsInline
                   preload="metadata"
-                  poster="/images/gift-ritual.png"
+                  poster="/images/gift-ritual.webp"
                   className="aspect-video w-full object-cover"
                 >
                   <source src="/tutorial-gift-card.mp4?v=2" type="video/mp4" />
@@ -632,8 +635,10 @@ export function StorefrontShowcase({
             <div className="overflow-hidden rounded-lg border border-[#d0ae72]/20 lg:col-span-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/ritual-facial.png"
+                src="/images/ritual-facial.webp"
                 alt="Ritual facial de lujo en Ceci Beauty Studio"
+                loading="lazy"
+                decoding="async"
                 className="aspect-[16/10] w-full object-cover brightness-90"
               />
             </div>
@@ -814,6 +819,8 @@ export function StorefrontShowcase({
                             <img
                               src={svc.imageUrl}
                               alt={svc.name}
+                              loading="lazy"
+                              decoding="async"
                               className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                           </div>

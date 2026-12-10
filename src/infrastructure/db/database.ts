@@ -137,7 +137,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 45,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-manicura.png',
+    imageUrl: '/images/services/unas-manicura.webp',
     description:
       'Limado, cuidado profundo de cutículas, hidratación y acabado impecable. Precio variable según diseño y material.',
   },
@@ -148,7 +148,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-pedicura.png',
+    imageUrl: '/images/services/unas-pedicura.webp',
     description:
       'Higiene, exfoliación, hidratación profunda y esmaltado profesional para pies. Precio variable según diseño y material.',
   },
@@ -159,7 +159,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-acripie.png',
+    imageUrl: '/images/services/unas-acripie.webp',
     description:
       'Reconstrucción y estilizado con acrílico en uñas de los pies para un acabado uniforme y duradero. Precio variable según material.',
   },
@@ -170,7 +170,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 75,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-soft-gel.png',
+    imageUrl: '/images/services/unas-soft-gel.webp',
     description:
       'Extensiones ligeras de cobertura completa en gel flexible con acabado natural y ultrabrillante. Precio variable según largo y diseño.',
   },
@@ -181,7 +181,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 90,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-acrilico.png',
+    imageUrl: '/images/services/unas-acrilico.webp',
     description:
       'Uñas esculpidas en acrílico de alta resistencia con forma y largo personalizados. Precio variable según largo y material.',
   },
@@ -192,7 +192,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 90,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-polygel.png',
+    imageUrl: '/images/services/unas-polygel.webp',
     description:
       'Técnica híbrida que combina la ligereza del gel con la resistencia del acrílico. Precio variable según diseño y material.',
   },
@@ -203,7 +203,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 45,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-press-on.png',
+    imageUrl: '/images/services/unas-press-on.webp',
     description:
       'Uñas personalizadas listas para lucir con ajuste preciso y acabado de salón. Precio variable según diseño y material.',
   },
@@ -214,7 +214,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 75,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-builder-gel.png',
+    imageUrl: '/images/services/unas-builder-gel.webp',
     description:
       'Gel constructor autonivelante ideal para aportar estructura, fuerza y brillo natural. Precio variable según material.',
   },
@@ -225,7 +225,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-kapping.png',
+    imageUrl: '/images/services/unas-kapping.webp',
     description:
       'Baño de refuerzo sobre la uña natural para evitar quiebres y prolongar el esmaltado. Precio variable según material.',
   },
@@ -236,7 +236,7 @@ const NAILS_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/unas-dipping.png',
+    imageUrl: '/images/services/unas-dipping.webp',
     description:
       'Sistema de esmaltado en polvo de alta durabilidad sin lámpara UV y acabado uniforme. Precio variable según material.',
   },
@@ -250,7 +250,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-corte.png',
+    imageUrl: '/images/services/pelo-corte.webp',
     description:
       'Corte personalizado según forma de rostro y estilo, con acabado profesional.',
   },
@@ -261,7 +261,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 60,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-hidratacion.png',
+    imageUrl: '/images/services/pelo-hidratacion.webp',
     description:
       'Tratamiento nutritivo profundo para devolver suavidad, brillo y vitalidad a la fibra capilar.',
   },
@@ -272,7 +272,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 240,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-tinte-entero.png',
+    imageUrl: '/images/services/pelo-tinte-entero.webp',
     description:
       'Coloración uniforme en todo el cabello con cobertura completa y brillo duradero. Procedimiento de 4 a 6 horas.',
   },
@@ -283,7 +283,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-balayage.png',
+    imageUrl: '/images/services/pelo-balayage.webp',
     description:
       'Efecto natural y difuminado con transiciones suaves de luz. Procedimiento de 4 a 6 horas.',
   },
@@ -294,7 +294,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-ombre.png',
+    imageUrl: '/images/services/pelo-ombre.webp',
     description:
       'Transición gradual de oscuro a claro con degradado elegante en puntas. Procedimiento de 4 a 6 horas.',
   },
@@ -305,7 +305,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 240,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-contour.png',
+    imageUrl: '/images/services/pelo-contour.webp',
     description:
       'Iluminación en zonas estratégicas del rostro para realzar facciones y aportar luminosidad. Procedimiento de 4 a 6 horas.',
   },
@@ -316,7 +316,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-highlights.png',
+    imageUrl: '/images/services/pelo-highlights.webp',
     description:
       'Iluminaciones más marcadas y visibles que aportan dimensión y contraste al cabello. Procedimiento de 4 a 6 horas.',
   },
@@ -327,7 +327,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-efecto-cana.png',
+    imageUrl: '/images/services/pelo-efecto-cana.webp',
     description:
       'Transición de cana en todo el cabello con matiz sofisticado y uniforme. Procedimiento de 4 a 6 horas.',
   },
@@ -338,7 +338,7 @@ const HAIR_STUDIO_SERVICES = [
     durationMinutes: 300,
     price: 0,
     priceVariable: true,
-    imageUrl: '/images/services/pelo-camuflaje-cana.png',
+    imageUrl: '/images/services/pelo-camuflaje-cana.webp',
     description:
       'Babylights dejando sombras de cabello natural para integrar las canas de forma sutil. Procedimiento de 4 a 6 horas.',
   },
@@ -652,6 +652,9 @@ function initializeSchema(db: DatabaseSync): void {
   syncNailsCatalog(db);
   syncHairCatalog(db);
   syncServiceImages(db);
+  db.exec(
+    "UPDATE services SET image_url = REPLACE(image_url, '.png', '.webp') WHERE image_url LIKE '/images/services/%.png'",
+  );
   seedConfigurableDefaults(db);
 }
 

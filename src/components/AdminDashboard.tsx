@@ -2301,7 +2301,7 @@ export function AdminDashboard({
                 type="text"
                 value={svcImageUrl}
                 onChange={(e) => setSvcImageUrl(e.target.value)}
-                placeholder="/images/services/unas-soft-gel.png"
+                placeholder="/images/services/unas-soft-gel.webp"
                 className={inputClass}
               />
             </div>

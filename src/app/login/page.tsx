@@ -61,8 +61,9 @@ export default function LoginPage() {
           <div className="relative hidden flex-col justify-between border-r border-[#d0ae72]/20 bg-[#0b0a09] p-10 text-[#f5efe6] lg:col-span-6 lg:flex">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/hero-spa.png"
+              src="/images/hero-spa.webp"
               alt="Ceci Beauty Studio"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover opacity-45"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09] via-[#0b0a09]/55 to-[#0b0a09]/30" />
