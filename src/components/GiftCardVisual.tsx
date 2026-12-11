@@ -63,27 +63,27 @@ const THEME_STYLES: Record<CardTheme, ThemeStyle> = {
   },
   'champagne-rose': {
     container:
-      'bg-gradient-to-br from-[#f7e7e1] via-[#edd0c7] to-[#dfbab0] border border-[#b98276]/40 shadow-[0_24px_48px_-14px_rgba(145,92,82,0.32)]',
-    innerBorder: 'border-[#8f5c52]/20',
-    motifColor: 'text-[#6d3e38]',
-    glowClass: 'bg-white/35',
-    textPrimary: 'text-[#352220]',
-    textMuted: 'text-[#6c4b47]/85',
-    badge: 'bg-white/60 text-[#5d3935] border border-[#b98276]/40',
-    chipBorder: 'border-[#c69586]/60 bg-gradient-to-br from-[#f4dfcf] to-[#c79989]',
-    accentText: 'text-[#6d3e38]',
+      'bg-gradient-to-br from-[#241215] via-[#4a2229] to-[#190c0f] border border-[#e4a99b]/50 shadow-[0_24px_48px_-14px_rgba(68,24,32,0.62)]',
+    innerBorder: 'border-[#f2c4b7]/20',
+    motifColor: 'text-[#f2c4b7]',
+    glowClass: 'bg-[#e4a99b]/15',
+    textPrimary: 'text-[#fdf4f1]',
+    textMuted: 'text-[#e3c0b7]/85',
+    badge: 'bg-[#e4a99b]/15 text-[#f7d5cb] border border-[#e4a99b]/45',
+    chipBorder: 'border-[#f0c0b2]/65 bg-gradient-to-br from-[#f8dcd4] to-[#b57263]',
+    accentText: 'text-[#f2c4b7]',
   },
   'pearl-marble': {
     container:
-      'bg-gradient-to-br from-[#fcfbf8] via-[#f1ebe1] to-[#e4dacb] border border-[#c8b89e]/60 shadow-[0_24px_48px_-14px_rgba(110,95,75,0.28)]',
-    innerBorder: 'border-[#9e8765]/25',
-    motifColor: 'text-[#8c6936]',
-    glowClass: 'bg-white/50',
-    textPrimary: 'text-[#25201b]',
-    textMuted: 'text-[#6d6257]',
-    badge: 'bg-[#25201b]/5 text-[#493e33] border border-[#b8a58b]/50',
-    chipBorder: 'border-[#ccb48b]/60 bg-gradient-to-br from-[#efe0be] to-[#b99961]',
-    accentText: 'text-[#8c6936]',
+      'bg-gradient-to-br from-[#0b1220] via-[#162540] to-[#080d18] border border-[#c8d3e6]/45 shadow-[0_24px_48px_-14px_rgba(8,15,32,0.68)]',
+    innerBorder: 'border-[#dce5f4]/18',
+    motifColor: 'text-[#d8e2f2]',
+    glowClass: 'bg-[#c8d3e6]/14',
+    textPrimary: 'text-[#f3f6fc]',
+    textMuted: 'text-[#b5c2d9]/85',
+    badge: 'bg-[#c8d3e6]/15 text-[#e6edf8] border border-[#c8d3e6]/40',
+    chipBorder: 'border-[#dce5f4]/60 bg-gradient-to-br from-[#f1f5fc] to-[#8a9ab5]',
+    accentText: 'text-[#d8e2f2]',
   },
   'velvet-plum': {
     container:
@@ -99,15 +99,15 @@ const THEME_STYLES: Record<CardTheme, ThemeStyle> = {
   },
   'fisio-bloom': {
     container:
-      'bg-gradient-to-br from-[#fdf8f5] via-[#f4e4dd] to-[#e6cbc1] border border-[#b57a6d]/50 shadow-[0_24px_48px_-14px_rgba(148,92,80,0.34)]',
-    innerBorder: 'border-[#b57a6d]/30',
-    motifColor: 'text-[#8e5245]',
-    glowClass: 'bg-white/60',
-    textPrimary: 'text-[#3c241e]',
-    textMuted: 'text-[#775148]/90',
-    badge: 'bg-white/65 text-[#64382f] border border-[#b57a6d]/45',
-    chipBorder: 'border-[#c48d80]/65 bg-gradient-to-br from-[#f8e6df] to-[#bf8578]',
-    accentText: 'text-[#9b5f52]',
+      'bg-gradient-to-br from-[#081b17] via-[#12372f] to-[#061310] border border-[#d6b274]/50 shadow-[0_24px_48px_-14px_rgba(7,26,21,0.68)]',
+    innerBorder: 'border-[#e5c589]/20',
+    motifColor: 'text-[#e5c589]',
+    glowClass: 'bg-[#d6b274]/14',
+    textPrimary: 'text-[#f7f2e8]',
+    textMuted: 'text-[#b8cfc6]/85',
+    badge: 'bg-[#d6b274]/15 text-[#f2dba9] border border-[#d6b274]/45',
+    chipBorder: 'border-[#e5c589]/65 bg-gradient-to-br from-[#f4dcab] to-[#9f7b3c]',
+    accentText: 'text-[#e5c589]',
     editionLabel: 'Edición Fisioterapia Estética',
     editionIcon: 'fisio',
   },
@@ -340,6 +340,41 @@ function ThemeWatermark({
             strokeWidth="1"
             strokeLinecap="round"
           />
+        </svg>
+      );
+    case 'champagne-rose':
+      return (
+        <svg viewBox="0 0 180 180" fill="none" className={baseClass} aria-hidden="true">
+          <path
+            d="M44 148V88C44 60 66 38 94 38C122 38 144 60 144 88V148"
+            stroke="currentColor"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M60 148V92C60 72 75 56 94 56C113 56 128 72 128 92V148"
+            stroke="currentColor"
+            strokeWidth="0.85"
+            strokeDasharray="3 4"
+          />
+          <circle cx="94" cy="92" r="18" stroke="currentColor" strokeWidth="1" />
+          <path d="M94 64V120M66 92H122" stroke="currentColor" strokeWidth="0.75" opacity="0.65" />
+        </svg>
+      );
+    case 'pearl-marble':
+      return (
+        <svg viewBox="0 0 180 180" fill="none" className={baseClass} aria-hidden="true">
+          <polygon
+            points="94,26 150,90 94,154 38,90"
+            stroke="currentColor"
+            strokeWidth="1.05"
+          />
+          <polygon
+            points="94,46 132,90 94,134 56,90"
+            stroke="currentColor"
+            strokeWidth="0.85"
+          />
+          <circle cx="94" cy="90" r="58" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 5" />
+          <path d="M38 90H150M94 26V154" stroke="currentColor" strokeWidth="0.7" opacity="0.55" />
         </svg>
       );
     default:
