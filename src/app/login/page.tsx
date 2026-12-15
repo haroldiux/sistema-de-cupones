@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { KeyRound, Lock, Sparkles, User } from 'lucide-react';
+import { Lock, Sparkles, User } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 
 export default function LoginPage() {
@@ -43,12 +43,6 @@ export default function LoginPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     void submitCredentials(username, password);
-  }
-
-  function fillDemo(u: string, p: string) {
-    setUsername(u);
-    setPassword(p);
-    void submitCredentials(u, p);
   }
 
   return (
@@ -147,44 +141,6 @@ export default function LoginPage() {
                 {loading ? 'Verificando...' : 'Ingresar'}
               </button>
             </form>
-
-            {/* Quick Demo Access */}
-            <div className="mt-8 border-t border-[#d0ae72]/20 pt-5">
-              <div className="mb-3 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a89e90]">
-                <KeyRound className="h-3.5 w-3.5 text-[#d0ae72]" />
-                <span>Accesos de prueba rápida</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => fillDemo('sofia', 'sofia123')}
-                  className="rounded-sm border border-[#d0ae72]/25 bg-[#0b0a09] p-3 text-left transition-colors hover:border-[#d0ae72]"
-                >
-                  <span className="block text-xs font-semibold text-[#f5efe6]">
-                    Clienta Demo
-                  </span>
-                  <span className="block font-mono text-[11px] text-[#d0ae72]">
-                    sofia / sofia123
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => fillDemo('admin', 'admin123')}
-                  className="rounded-sm border border-[#d0ae72]/25 bg-[#0b0a09] p-3 text-left transition-colors hover:border-[#d0ae72]"
-                >
-                  <span className="block text-xs font-semibold text-[#f5efe6]">
-                    Recepción / Admin
-                  </span>
-                  <span className="block font-mono text-[11px] text-[#d0ae72]">
-                    admin / admin123
-                  </span>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </main>

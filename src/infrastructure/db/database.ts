@@ -16,6 +16,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Faciales',
     durationMinutes: 60,
     price: 100,
+    imageUrl: '/images/services/fisio-limpieza-facial.webp',
     description:
       'Renueva, purifica y revitaliza la piel eliminando impurezas, células muertas y exceso de sebo.',
   },
@@ -25,6 +26,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Faciales',
     durationMinutes: 90,
     price: 200,
+    imageUrl: '/images/services/fisio-prp-facial.webp',
     description:
       'Bioestimulación autóloga con plasma rico en plaquetas para reparación y regeneración tisular.',
   },
@@ -34,6 +36,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Faciales',
     durationMinutes: 90,
     price: 350,
+    imageUrl: '/images/services/fisio-pdrn.webp',
     description:
       'Bioestimulación cutánea con polidesoxirribonucleótidos; mejora hidratación, elasticidad y textura.',
   },
@@ -43,6 +46,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Corporales',
     durationMinutes: 30,
     price: 80,
+    imageUrl: '/images/services/fisio-drenaje-linfatico.webp',
     description:
       'Técnica terapéutica suave y rítmica que reduce retención de líquidos, pesadez y edemas.',
   },
@@ -52,6 +56,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Corporales',
     durationMinutes: 30,
     price: 80,
+    imageUrl: '/images/services/fisio-maderoterapia.webp',
     description:
       'Masaje con instrumentos de madera para estimular la circulación, modelar la silueta y mejorar la piel.',
   },
@@ -61,6 +66,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Corporales',
     durationMinutes: 60,
     price: 550,
+    imageUrl: '/images/services/fisio-reductivo.webp',
     description:
       'Paquete inicial: 5 sesiones de masaje reductor, 5 de maderoterapia y crema térmica.',
   },
@@ -70,6 +76,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Corporales',
     durationMinutes: 60,
     price: 750,
+    imageUrl: '/images/services/fisio-ultrasonic.webp',
     description:
       'Paquete combinado: 5 sesiones de ultrasonido, 5 de masaje reductor y 5 de drenaje linfático.',
   },
@@ -79,6 +86,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Corporales',
     durationMinutes: 60,
     price: 1050,
+    imageUrl: '/images/services/fisio-bloom-body.webp',
     description:
       'Paquete intensivo: 4 sesiones de mesoterapia, 4 de ultrasonido, 4 de masaje reductor y 4 de drenaje linfático.',
   },
@@ -88,6 +96,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Electrocauterización',
     durationMinutes: 60,
     price: 50,
+    imageUrl: '/images/services/fisio-electro-mini.webp',
     description:
       '3 a 5 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
   },
@@ -97,6 +106,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Electrocauterización',
     durationMinutes: 90,
     price: 100,
+    imageUrl: '/images/services/fisio-electro-medium.webp',
     description:
       '6 a 10 lesiones pequeñas a medianas. Incluye valoración previa y cuidados posteriores.',
   },
@@ -106,6 +116,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Electrocauterización',
     durationMinutes: 90,
     price: 200,
+    imageUrl: '/images/services/fisio-electro-plus.webp',
     description:
       'Lesiones múltiples (10 a 25). Incluye evaluación individual y cuidados posteriores.',
   },
@@ -115,6 +126,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Capilares',
     durationMinutes: 60,
     price: 200,
+    imageUrl: '/images/services/fisio-prp-capilar.webp',
     description:
       'Protocolo regenerativo para fortalecer el folículo piloso y mejorar la calidad del cabello.',
   },
@@ -124,6 +136,7 @@ const BLOOM_SKIN_FISIO_SERVICES = [
     subcategory: 'Tratamientos Capilares',
     durationMinutes: 90,
     price: 350,
+    imageUrl: '/images/services/fisio-exosoma-capilar.webp',
     description:
       'Tratamiento avanzado que regenera el cuero cabelludo, fortalece folículos y estimula el crecimiento.',
   },
@@ -707,7 +720,7 @@ function syncMissingHairServices(db: DatabaseSync): void {
 function syncServiceImages(db: DatabaseSync): void {
   const missingRow = db
     .prepare(
-      "SELECT COUNT(*) AS count FROM services WHERE category = 'Peluquería' AND (image_url IS NULL OR image_url = '')",
+      "SELECT COUNT(*) AS count FROM services WHERE image_url IS NULL OR image_url = ''",
     )
     .get() as { count: number };
   if (missingRow.count === 0) return;
@@ -720,7 +733,11 @@ function syncServiceImages(db: DatabaseSync): void {
 
   db.exec('BEGIN');
   try {
-    for (const svc of [...NAILS_STUDIO_SERVICES, ...HAIR_STUDIO_SERVICES]) {
+    for (const svc of [
+      ...BLOOM_SKIN_FISIO_SERVICES,
+      ...NAILS_STUDIO_SERVICES,
+      ...HAIR_STUDIO_SERVICES,
+    ]) {
       if (svc.imageUrl) {
         updateStmt.run(svc.imageUrl, svc.name);
       }
