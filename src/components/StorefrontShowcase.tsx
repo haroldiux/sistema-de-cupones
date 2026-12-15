@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  MessageCircle,
   Play,
   QrCode,
   Search,
@@ -54,6 +55,74 @@ export function StorefrontShowcase({
   const [serviceSubcategoryFilter, setServiceSubcategoryFilter] =
     useState<string>('ALL');
   const [serviceSearch, setServiceSearch] = useState<string>('');
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [orderPack, setOrderPack] = useState<GiftCardPackRecord | null>(null);
+  const [orderTypeCustom, setOrderTypeCustom] = useState<'general' | 'service'>('general');
+  const [orderFor, setOrderFor] = useState<'regalo' | 'personal'>('regalo');
+  const [orderBuyerName, setOrderBuyerName] = useState('');
+  const [orderRecipient, setOrderRecipient] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
+
+  const openOrderModal = (pack: GiftCardPackRecord | null) => {
+    setOrderPack(pack);
+    setOrderTypeCustom(pack?.allowedCategory ? 'service' : packTab);
+    setOrderModalOpen(true);
+  };
+
+  const buildWhatsAppOrderUrl = () => {
+    const themeLabel =
+      BRAND_CONFIG.themes.find((t) => t.id === (orderPack?.theme ?? selectedTheme))
+        ?.label ?? selectedTheme;
+
+    const lines: string[] = [
+      'Hola! Quiero comprar una Gift Card de Ceci Beauty Studio:',
+      '',
+    ];
+
+    if (orderPack) {
+      lines.push(
+        `• Tipo: ${
+          orderPack.allowedCategory
+            ? `Por servicio (Solo ${orderPack.allowedCategory})`
+            : 'General (Todos los servicios)'
+        }`,
+      );
+      lines.push(`• Tarjeta: ${orderPack.tierName}`);
+      lines.push(
+        `• Saldo: ${formatCurrency(orderPack.faceValue)} (Precio especial: ${formatCurrency(orderPack.salePrice)})`,
+      );
+      lines.push(`• Diseño: ${themeLabel}`);
+    } else {
+      lines.push(
+        `• Tipo: ${
+          orderTypeCustom === 'service'
+            ? 'Por servicio (personalizada)'
+            : 'General (Todos los servicios · personalizada)'
+        }`,
+      );
+      lines.push(`• Diseño preferido: ${themeLabel}`);
+    }
+
+    lines.push(
+      `• Modalidad: ${
+        orderFor === 'regalo'
+          ? `Para regalar${orderRecipient.trim() ? ` a ${orderRecipient.trim()}` : ''}`
+          : 'Para uso personal'
+      }`,
+    );
+
+    if (orderBuyerName.trim()) {
+      lines.push(`• Mi nombre: ${orderBuyerName.trim()}`);
+    }
+
+    if (orderNotes.trim()) {
+      lines.push(`• Lo que deseo / detalles: ${orderNotes.trim()}`);
+    }
+
+    return `https://wa.me/${BRAND_CONFIG.salesWhatsappE164}?text=${encodeURIComponent(
+      lines.join('\n'),
+    )}`;
+  };
 
   const normalizeText = (value: string) =>
     value
@@ -391,6 +460,14 @@ export function StorefrontShowcase({
               para enviarlo por WhatsApp. Quien la recibe crea su usuario y
               contraseña para activarla al instante.
             </p>
+            <button
+              type="button"
+              onClick={() => openOrderModal(null)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-sm border border-emerald-500/45 bg-emerald-950/35 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-200 transition-colors hover:bg-emerald-500 hover:text-[#0b0a09]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Pedir tarjeta personalizada por WhatsApp
+            </button>
           </div>
 
           <div className="space-y-4 lg:col-span-7">
@@ -492,6 +569,24 @@ export function StorefrontShowcase({
                         Precio especial: {formatCurrency(pack.salePrice)}
                       </span>
                     </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#d0ae72]/15 pt-4">
+                    <span className="text-[11px] text-[#a89e90]">
+                      Solicítala al instante por WhatsApp ({BRAND_CONFIG.salesWhatsapp})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectPack(pack.id, pack.theme);
+                        openOrderModal(pack);
+                      }}
+                      className="inline-flex items-center gap-2 rounded-sm border border-[#d0ae72]/60 bg-[#d0ae72] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0b0a09] transition-colors hover:bg-[#e7ca92]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Comprar por WhatsApp
+                    </button>
                   </div>
                 </div>
               );
@@ -936,6 +1031,176 @@ export function StorefrontShowcase({
           </div>
         )}
       </section>
+
+      {/* WhatsApp Gift Card Purchase Modal */}
+      {orderModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setOrderModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-xl border border-[#d0ae72]/40 bg-[#141210] p-6 text-[#f5efe6] shadow-2xl sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-[#d0ae72]/20 pb-4">
+              <div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d0ae72]">
+                  Compra directa por WhatsApp
+                </span>
+                <h3 className="font-serif-display mt-1 text-2xl font-normal text-[#f5efe6]">
+                  {orderPack
+                    ? orderPack.tierName
+                    : 'Solicitar Gift Card personalizada'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOrderModalOpen(false)}
+                className="rounded-sm p-1.5 text-[#a89e90] transition-colors hover:bg-white/5 hover:text-[#f5efe6]"
+                aria-label="Cerrar"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              {orderPack ? (
+                <div className="rounded-lg border border-[#d0ae72]/25 bg-[#0b0a09] p-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold uppercase tracking-[0.14em] text-[#e7ca92]">
+                      {orderPack.allowedCategory
+                        ? `Por servicio · Solo ${orderPack.allowedCategory}`
+                        : 'General · Todos los servicios'}
+                    </span>
+                    <span className="font-serif-display text-lg text-[#f5efe6]">
+                      {formatCurrency(orderPack.faceValue)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[#a89e90]">
+                    Precio especial:{' '}
+                    <strong className="text-[#e7ca92]">
+                      {formatCurrency(orderPack.salePrice)}
+                    </strong>
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Tipo de tarjeta
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOrderTypeCustom('general')}
+                      className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
+                        orderTypeCustom === 'general'
+                          ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                          : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
+                      }`}
+                    >
+                      General (Todos)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOrderTypeCustom('service')}
+                      className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
+                        orderTypeCustom === 'service'
+                          ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                          : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
+                      }`}
+                    >
+                      Por servicio
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                  ¿Para quién es la tarjeta?
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOrderFor('regalo')}
+                    className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
+                      orderFor === 'regalo'
+                        ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                        : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
+                    }`}
+                  >
+                    Para regalar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOrderFor('personal')}
+                    className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
+                      orderFor === 'personal'
+                        ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                        : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
+                    }`}
+                  >
+                    Para mí
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                    Tu nombre
+                  </label>
+                  <input
+                    type="text"
+                    value={orderBuyerName}
+                    onChange={(e) => setOrderBuyerName(e.target.value)}
+                    placeholder="Ej. Ana García"
+                    className="w-full rounded-sm border border-[#d0ae72]/30 bg-[#0b0a09] px-3 py-2 text-xs text-[#f5efe6] placeholder:text-[#a89e90]/60 focus:border-[#d0ae72] focus:outline-none"
+                  />
+                </div>
+                {orderFor === 'regalo' && (
+                  <div>
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Nombre de quien recibe
+                    </label>
+                    <input
+                      type="text"
+                      value={orderRecipient}
+                      onChange={(e) => setOrderRecipient(e.target.value)}
+                      placeholder="Ej. Sofía Mendoza"
+                      className="w-full rounded-sm border border-[#d0ae72]/30 bg-[#0b0a09] px-3 py-2 text-xs text-[#f5efe6] placeholder:text-[#a89e90]/60 focus:border-[#d0ae72] focus:outline-none"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                  Describe lo que quieres (servicio, monto, dedicatoria o consulta)
+                </label>
+                <textarea
+                  rows={3}
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  placeholder="Ej. Quiero una tarjeta de Fisioterapia Estética para regalar este sábado con enlace por WhatsApp..."
+                  className="w-full rounded-sm border border-[#d0ae72]/30 bg-[#0b0a09] px-3 py-2 text-xs text-[#f5efe6] placeholder:text-[#a89e90]/60 focus:border-[#d0ae72] focus:outline-none"
+                />
+              </div>
+
+              <a
+                href={buildWhatsAppOrderUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOrderModalOpen(false)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-600 px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-emerald-500"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Enviar pedido por WhatsApp ({BRAND_CONFIG.salesWhatsapp})
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

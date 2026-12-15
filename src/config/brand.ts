@@ -27,6 +27,8 @@ export const BRAND_CONFIG = {
   fullName: 'Ceci Beauty Studio',
   tagline: 'Rituales de belleza, bienestar y tarjetas exclusivas con saldo preferencial.',
   whatsapp: '779 09007',
+  salesWhatsapp: '783 11416',
+  salesWhatsappE164: '59178311416',
   address: 'Calle Falsuri entre Colombia y Heroínas · Ceci Chávez Beauty Studio',
   currency: 'Bs',
   pointsPerBs: 0.1, // 1 reward point per 10 Bs
