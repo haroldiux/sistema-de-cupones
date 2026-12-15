@@ -299,6 +299,17 @@ const HAIR_STUDIO_SERVICES = [
       'Transición gradual de oscuro a claro con degradado elegante en puntas. Procedimiento de 4 a 6 horas.',
   },
   {
+    name: 'Californiano',
+    category: 'Peluquería',
+    subcategory: 'Coloración & Iluminación',
+    durationMinutes: 300,
+    price: 0,
+    priceVariable: true,
+    imageUrl: '/images/services/pelo-californiano.webp',
+    description:
+      'Mechas californianas con degradado luminoso de medios a puntas para un efecto natural soleado. Procedimiento de 4 a 6 horas.',
+  },
+  {
     name: 'Contour',
     category: 'Peluquería',
     subcategory: 'Coloración & Iluminación',
@@ -655,7 +666,42 @@ function initializeSchema(db: DatabaseSync): void {
   db.exec(
     "UPDATE services SET image_url = REPLACE(image_url, '.png', '.webp') WHERE image_url LIKE '/images/services/%.png'",
   );
+  syncMissingHairServices(db);
   seedConfigurableDefaults(db);
+}
+
+function syncMissingHairServices(db: DatabaseSync): void {
+  const totalRow = db
+    .prepare('SELECT COUNT(*) AS count FROM services')
+    .get() as { count: number };
+  if (totalRow.count === 0) return;
+
+  const existsStmt = db.prepare(
+    "SELECT COUNT(*) AS count FROM services WHERE category = 'Peluquería' AND name = ?",
+  );
+  const insertStmt = db.prepare(`
+    INSERT INTO services (
+      id, name, category, subcategory, duration_minutes, price, price_variable, image_url, description, active
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+
+  for (const svc of HAIR_STUDIO_SERVICES) {
+    const row = existsStmt.get(svc.name) as { count: number };
+    if (row.count === 0) {
+      insertStmt.run(
+        randomUUID(),
+        svc.name,
+        svc.category,
+        svc.subcategory,
+        svc.durationMinutes,
+        svc.price,
+        svc.priceVariable ? 1 : 0,
+        svc.imageUrl,
+        svc.description,
+      );
+    }
+  }
 }
 
 function syncServiceImages(db: DatabaseSync): void {
