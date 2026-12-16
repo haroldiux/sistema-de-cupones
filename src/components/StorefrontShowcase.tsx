@@ -58,10 +58,24 @@ export function StorefrontShowcase({
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [orderPack, setOrderPack] = useState<GiftCardPackRecord | null>(null);
   const [orderTypeCustom, setOrderTypeCustom] = useState<'general' | 'service'>('general');
+  const [customAmount, setCustomAmount] = useState<number>(150);
+  const [customServiceCategory, setCustomServiceCategory] = useState<string>(
+    'Fisioterapia Estética',
+  );
   const [orderFor, setOrderFor] = useState<'regalo' | 'personal'>('regalo');
   const [orderBuyerName, setOrderBuyerName] = useState('');
   const [orderRecipient, setOrderRecipient] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
+
+  const CUSTOM_AMOUNT_MIN = 100;
+  const CUSTOM_AMOUNT_STEP = 50;
+  const CUSTOM_AMOUNT_PRESETS = [100, 150, 200, 250, 300, 350, 400, 500];
+
+  const decreaseCustomAmount = () =>
+    setCustomAmount((prev) => Math.max(CUSTOM_AMOUNT_MIN, prev - CUSTOM_AMOUNT_STEP));
+
+  const increaseCustomAmount = () =>
+    setCustomAmount((prev) => prev + CUSTOM_AMOUNT_STEP);
 
   const openOrderModal = (pack: GiftCardPackRecord | null) => {
     setOrderPack(pack);
@@ -96,10 +110,11 @@ export function StorefrontShowcase({
       lines.push(
         `• Tipo: ${
           orderTypeCustom === 'service'
-            ? 'Por servicio (personalizada)'
-            : 'General (Todos los servicios · personalizada)'
+            ? `Por servicio (Solo ${customServiceCategory} · monto personalizado)`
+            : 'General (Todos los servicios · monto personalizado)'
         }`,
       );
+      lines.push(`• Monto personalizado: ${formatCurrency(customAmount)}`);
       lines.push(`• Diseño preferido: ${themeLabel}`);
     }
 
@@ -591,6 +606,97 @@ export function StorefrontShowcase({
                 </div>
               );
             })}
+
+            {/* Custom Amount Selector (from Bs 100 in steps of 50 Bs) */}
+            <div className="rounded-xl border border-dashed border-[#d0ae72]/45 bg-[#141210] p-6 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-sm border border-[#d0ae72]/35 bg-[#0b0a09] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e7ca92]">
+                  Monto personalizado · Desde Bs 100
+                </span>
+                <span className="text-[11px] font-medium text-[#a89e90]">
+                  Incrementos de Bs 50 en Bs 50
+                </span>
+              </div>
+
+              <div className="mt-4 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+                <div>
+                  <h3 className="font-serif-display text-3xl font-normal text-[#f5efe6]">
+                    Elige tu monto a medida
+                  </h3>
+                  <p className="mt-1 max-w-md text-xs leading-relaxed text-[#a89e90] sm:text-sm">
+                    Solicita una Gift Card por el saldo exacto que prefieras (Bs
+                    100, 150, 200, 250 y así sucesivamente), general o por
+                    servicio.
+                  </p>
+                  <div className="mt-3 flex items-center gap-1.5 text-xs text-[#a89e90]">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#d0ae72]" />
+                    <span>
+                      Acredita {Math.floor(customAmount * settings.pointsPerBs)}{' '}
+                      puntos del Club Ceci
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-lg border border-[#d0ae72]/35 bg-[#0b0a09] p-2">
+                  <button
+                    type="button"
+                    onClick={decreaseCustomAmount}
+                    disabled={customAmount <= CUSTOM_AMOUNT_MIN}
+                    className="rounded-sm border border-[#d0ae72]/30 px-3 py-2 text-xs font-bold text-[#e7ca92] transition-colors hover:bg-[#d0ae72] hover:text-[#0b0a09] disabled:cursor-not-allowed disabled:opacity-35"
+                    aria-label="Restar 50 Bs"
+                  >
+                    -50
+                  </button>
+                  <div className="min-w-[118px] text-center">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Saldo elegido
+                    </span>
+                    <span className="font-serif-display text-2xl font-medium text-[#f5efe6]">
+                      {formatCurrency(customAmount)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={increaseCustomAmount}
+                    className="rounded-sm border border-[#d0ae72]/30 px-3 py-2 text-xs font-bold text-[#e7ca92] transition-colors hover:bg-[#d0ae72] hover:text-[#0b0a09]"
+                    aria-label="Sumar 50 Bs"
+                  >
+                    +50
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {CUSTOM_AMOUNT_PRESETS.map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setCustomAmount(amt)}
+                    className={`rounded-sm border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      customAmount === amt
+                        ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                        : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90] hover:border-[#d0ae72]/60 hover:text-[#f5efe6]'
+                    }`}
+                  >
+                    Bs {amt}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#d0ae72]/15 pt-4">
+                <span className="text-[11px] text-[#a89e90]">
+                  Válida como tarjeta general o exclusiva por servicio
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openOrderModal(null)}
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#d0ae72]/60 bg-[#d0ae72] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0b0a09] transition-colors hover:bg-[#e7ca92]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Pedir Bs {customAmount} por WhatsApp
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1084,33 +1190,103 @@ export function StorefrontShowcase({
                   </p>
                 </div>
               ) : (
-                <div>
-                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
-                    Tipo de tarjeta
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setOrderTypeCustom('general')}
-                      className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
-                        orderTypeCustom === 'general'
-                          ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
-                          : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
-                      }`}
-                    >
-                      General (Todos)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOrderTypeCustom('service')}
-                      className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
-                        orderTypeCustom === 'service'
-                          ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
-                          : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
-                      }`}
-                    >
-                      Por servicio
-                    </button>
+                <div className="space-y-4">
+                  <div>
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Tipo de tarjeta
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setOrderTypeCustom('general')}
+                        className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
+                          orderTypeCustom === 'general'
+                            ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                            : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
+                        }`}
+                      >
+                        General (Todos)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOrderTypeCustom('service')}
+                        className={`rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
+                          orderTypeCustom === 'service'
+                            ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                            : 'border-[#d0ae72]/25 bg-[#0b0a09] text-[#a89e90]'
+                        }`}
+                      >
+                        Por servicio
+                      </button>
+                    </div>
+                  </div>
+
+                  {orderTypeCustom === 'service' && (
+                    <div>
+                      <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                        Área de servicio
+                      </label>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {['Fisioterapia Estética', 'Uñas', 'Peluquería'].map(
+                          (cat) => (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setCustomServiceCategory(cat)}
+                              className={`rounded-sm border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                                customServiceCategory === cat
+                                  ? 'border-[#d0ae72] bg-[#d0ae72]/20 text-[#e7ca92]'
+                                  : 'border-[#d0ae72]/20 bg-[#0b0a09] text-[#a89e90]'
+                              }`}
+                            >
+                              {cat}
+                            </button>
+                          ),
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a89e90]">
+                      Monto personalizado (desde Bs 100 · de 50 en 50)
+                    </label>
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-[#d0ae72]/35 bg-[#0b0a09] p-2">
+                      <button
+                        type="button"
+                        onClick={decreaseCustomAmount}
+                        disabled={customAmount <= CUSTOM_AMOUNT_MIN}
+                        className="rounded-sm border border-[#d0ae72]/30 px-3.5 py-2 text-xs font-bold text-[#e7ca92] transition-colors hover:bg-[#d0ae72] hover:text-[#0b0a09] disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        -50 Bs
+                      </button>
+                      <span className="font-serif-display text-2xl font-medium text-[#f5efe6]">
+                        {formatCurrency(customAmount)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={increaseCustomAmount}
+                        className="rounded-sm border border-[#d0ae72]/30 px-3.5 py-2 text-xs font-bold text-[#e7ca92] transition-colors hover:bg-[#d0ae72] hover:text-[#0b0a09]"
+                      >
+                        +50 Bs
+                      </button>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {CUSTOM_AMOUNT_PRESETS.map((amt) => (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => setCustomAmount(amt)}
+                          className={`rounded-sm border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                            customAmount === amt
+                              ? 'border-[#d0ae72] bg-[#d0ae72] text-[#0b0a09]'
+                              : 'border-[#d0ae72]/20 bg-[#0b0a09] text-[#a89e90]'
+                          }`}
+                        >
+                          Bs {amt}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
